@@ -44,11 +44,12 @@
           🛒
         </div>
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">カイモノ最安ナビ</h1>
+            <span id="webSearchModeBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
             <span id="smartSkipBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
           </div>
-          <p class="text-[11px] text-slate-500">登録と同時に最安値・おすすめ候補を自動リサーチ</p>
+          <p class="text-[11px] text-slate-500">登録と同時に最安値・価格取得元の商品ページを自動リサーチ</p>
         </div>
       </div>
 
@@ -97,7 +98,7 @@
     <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900">
       <div class="flex items-start sm:items-center gap-2">
         <span class="text-base leading-none">⚠️</span>
-        <span>Gemini APIの無料枠上限（HTTP 429）によりGoogle検索グラウンディングが制限されています。Web検索をOFFにすると、相場推定モードで毎回エラーを挟まず約1秒で動作します。</span>
+        <span>Gemini APIの上限（HTTP 429）によりGoogle検索グラウンディングが制限されています。Web検索をOFFにすると相場推定モードで動作します。</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="btnDisableWebSearchQuick" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold transition">
@@ -144,7 +145,7 @@
               <span id="detailToggleIcon">＋</span>
               <span>メーカー・型番・予算・条件を指定</span>
             </button>
-            <span class="text-[11px] text-slate-400">型番を入れると実売・EC検索精度が上がります</span>
+            <span class="text-[11px] text-slate-400">型番を入れると商品ページ直リンクの精度が上がります</span>
           </div>
 
           <!-- 展開式詳細入力 -->
@@ -322,7 +323,7 @@
           <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">⚙️</div>
           <div>
             <h2 class="text-base font-bold text-slate-900">API設定 &amp; 接続テスト</h2>
-            <p class="text-[11px] text-slate-500">Gemini最新モデル設定・スマートスキップ・利用可能モデル確認</p>
+            <p class="text-[11px] text-slate-500">Gemini最新モデル設定・Web検索直リンク・スマートスキップ</p>
           </div>
         </div>
         <button type="button" id="btnCloseSettingsModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
@@ -351,7 +352,7 @@
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
           <div>
             <div class="text-xs font-bold text-slate-800">Google検索グラウンディング（Web検索）</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">ONで最新の実勢価格をWeb検索（無料枠で429が出る場合はOFF推奨）</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">ONにすると実売価格と「価格を取得した商品ページ」の直リンクを取得します（有料1以上で動作）</div>
           </div>
           <label class="relative inline-flex items-center cursor-pointer shrink-0">
             <input type="checkbox" id="toggleWebSearch" class="sr-only peer" />
@@ -411,13 +412,13 @@
         <!-- 無料APIキー取得手順 -->
         <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs">
           <summary class="font-bold text-slate-700 cursor-pointer select-none">
-            ℹ️ Google AI Studio での無料APIキー取得手順（1分で完了）
+            ℹ️ Google AI Studio でのAPIキー取得・Web検索有効化手順
           </summary>
           <ol class="mt-2.5 ml-4 list-decimal space-y-1.5 text-slate-600 leading-relaxed">
             <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-semibold">Google AI Studio（APIキー作成ページ）</a> を開きます。</li>
-            <li>Googleアカウントでログインし、「APIキーを作成（Create API key）」をクリックします。</li>
-            <li>発行された <code class="px-1 py-0.5 bg-slate-200 rounded">AIza...</code> で始まるキーをコピーし、上の入力欄に貼り付けて「設定を保存」を押します。</li>
-            <li>無料枠でWeb検索（グラウンディング）が429制限になる場合は、Web検索トグルをOFFにして相場推定モードをご利用ください。</li>
+            <li>Googleアカウントでログインし、「APIキーを作成」をクリックします。</li>
+            <li>発行された <code class="px-1 py-0.5 bg-slate-200 rounded">AIza...</code> を貼り付けて「設定を保存」を押します。</li>
+            <li>Web検索（商品ページ直リンク）を使うには、プロジェクトが「有料1（Tier 1）」になっている必要があります。</li>
           </ol>
         </details>
       </div>
@@ -485,9 +486,33 @@
         }
       ];
 
+      const SHOP_DOMAIN_HINTS = [
+        { keywords: ['amazon', 'アマゾン'], domains: ['amazon.co.jp', 'amzn.to', 'amazon.com'] },
+        { keywords: ['楽天', 'rakuten'], domains: ['item.rakuten.co.jp', 'books.rakuten.co.jp', 'rakuten.co.jp'] },
+        { keywords: ['yahoo', 'ヤフー', 'paypayモール', 'zozo'], domains: ['store.shopping.yahoo.co.jp', 'shopping.yahoo.co.jp', 'yahoo.co.jp'] },
+        { keywords: ['ヨドバシ', 'yodobashi'], domains: ['yodobashi.com'] },
+        { keywords: ['ビックカメラ', 'ビック', 'biccamera'], domains: ['biccamera.com'] },
+        { keywords: ['価格.com', '価格コム', 'kakaku'], domains: ['kakaku.com'] },
+        { keywords: ['ヤマダ', 'yamada'], domains: ['yamada-denkiweb.com'] },
+        { keywords: ['コジマ', 'kojima'], domains: ['kojima.net'] },
+        { keywords: ['エディオン', 'edion'], domains: ['edion.com'] },
+        { keywords: ['ジョーシン', 'joshin'], domains: ['joshinweb.jp'] },
+        { keywords: ['ノジマ', 'nojima'], domains: ['online.nojima.co.jp', 'nojima.co.jp'] },
+        { keywords: ['ケーズ', 'ksdenki'], domains: ['ksdenki.com'] },
+        { keywords: ['モノタロウ', 'monotaro'], domains: ['monotaro.com'] },
+        { keywords: ['qoo10'], domains: ['qoo10.jp'] },
+        { keywords: ['lohaco', 'ロハコ'], domains: ['lohaco.yahoo.co.jp', 'lohaco.jp'] },
+        { keywords: ['メルカリ', 'mercari'], domains: ['jp.mercari.com', 'mercari.com'] },
+        { keywords: ['コストコ', 'costco'], domains: ['costco.co.jp'] },
+        { keywords: ['イオン', 'aeon'], domains: ['aeonretail.com', 'aeonnetshop.com'] },
+        { keywords: ['カインズ', 'cainz'], domains: ['cainz.com'] },
+        { keywords: ['ニトリ', 'nitori'], domains: ['nitori-net.jp'] },
+        { keywords: ['無印', 'muji'], domains: ['muji.com'] }
+      ];
+
       const DEFAULT_SETTINGS = {
         apiKey: '',
-        useWebSearch: false,
+        useWebSearch: true,
         customModel: '',
         smartSkip: null
       };
@@ -557,11 +582,53 @@
         ];
       }
 
-      function getShopUrlForCandidate(candidate, fallbackQuery) {
-        if (candidate && typeof candidate.url === 'string' && /^https?:\/\//i.test(candidate.url.trim())) {
-          return candidate.url.trim();
+      function isGroundingRedirectUrl(url) {
+        return typeof url === 'string' && /vertexaisearch\.cloud\.google\.com\/grounding-api-redirect\//i.test(url);
+      }
+
+      function isSearchResultUrl(url) {
+        if (!url || typeof url !== 'string') return true;
+        const u = url.trim().toLowerCase();
+        if (!/^https?:\/\//.test(u)) return true;
+        if (isGroundingRedirectUrl(u)) return false;
+
+        const searchPatterns = [
+          /amazon\.co\.jp\/s[/?]/,
+          /search\.rakuten\.co\.jp/,
+          /shopping\.yahoo\.co\.jp\/search/,
+          /kakaku\.com\/search_results/,
+          /yodobashi\.com\/?\?word=/,
+          /biccamera\.com\/bc\/category\/\?q=/,
+          /google\.co(?:m|\.jp)\/search/,
+          /[?&](?:q|k|p|word|keyword|search)=/
+        ];
+        for (let i = 0; i < searchPatterns.length; i++) {
+          if (searchPatterns[i].test(u)) return true;
         }
-        const searchTerm = (candidate && candidate.title) ? candidate.title : fallbackQuery;
+        return false;
+      }
+
+      function extractHostLabel(url, fallbackTitle) {
+        if (fallbackTitle && typeof fallbackTitle === 'string' && fallbackTitle.trim()) {
+          return fallbackTitle.trim();
+        }
+        try {
+          const parsed = new URL(url);
+          return parsed.hostname.replace(/^www\./, '');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function buildShopSearchUrl(candidate, fallbackQuery) {
+        const termParts = [];
+        if (candidate && candidate.modelNumber) termParts.push(candidate.modelNumber);
+        if (candidate && candidate.title) {
+          termParts.push(candidate.title);
+        } else if (fallbackQuery) {
+          termParts.push(fallbackQuery);
+        }
+        const searchTerm = termParts.join(' ').trim() || fallbackQuery || '';
         const q = encodeURIComponent(searchTerm);
         const shop = ((candidate && candidate.shop) || '').toLowerCase();
         if (shop.includes('amazon') || shop.includes('アマゾン')) {
@@ -583,6 +650,262 @@
           return 'https://kakaku.com/search_results/' + q + '/';
         }
         return 'https://www.google.com/search?q=' + encodeURIComponent(searchTerm + ' ' + ((candidate && candidate.shop) || '最安値'));
+      }
+
+      function getShopDomainsForText(shopText, sourceDomain) {
+        const result = [];
+        const s = (shopText || '').toLowerCase();
+        const d = (sourceDomain || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+        if (d) result.push(d);
+
+        for (let i = 0; i < SHOP_DOMAIN_HINTS.length; i++) {
+          const hint = SHOP_DOMAIN_HINTS[i];
+          for (let j = 0; j < hint.keywords.length; j++) {
+            if (s.indexOf(hint.keywords[j]) !== -1) {
+              for (let k = 0; k < hint.domains.length; k++) {
+                if (result.indexOf(hint.domains[k]) === -1) {
+                  result.push(hint.domains[k]);
+                }
+              }
+              break;
+            }
+          }
+        }
+        return result;
+      }
+
+      function chunkMatchesDomains(chunk, targetDomains) {
+        if (!chunk || !targetDomains || targetDomains.length === 0) return 0;
+        const hay = ((chunk.title || '') + ' ' + (chunk.url || '')).toLowerCase();
+        let best = 0;
+        for (let i = 0; i < targetDomains.length; i++) {
+          const dom = targetDomains[i];
+          if (!dom) continue;
+          if (hay.indexOf(dom) !== -1) {
+            best = Math.max(best, dom.indexOf('item.') === 0 || dom.indexOf('store.') === 0 ? 3 : 2);
+          } else {
+            const root = dom.split('.')[0];
+            if (root && root.length >= 4 && hay.indexOf(root) !== -1) {
+              best = Math.max(best, 1);
+            }
+          }
+        }
+        return best;
+      }
+
+      function getUtf8ByteLength(str) {
+        if (typeof TextEncoder !== 'undefined') {
+          return new TextEncoder().encode(str).length;
+        }
+        return unescape(encodeURIComponent(str)).length;
+      }
+
+      function computeCandidateByteRanges(rawText, candidates) {
+        const ranges = [];
+        if (!rawText || !Array.isArray(candidates) || candidates.length === 0) {
+          return ranges;
+        }
+
+        const candKeyIdx = rawText.indexOf('"candidates"');
+        let searchFrom = candKeyIdx !== -1 ? candKeyIdx : 0;
+
+        for (let i = 0; i < candidates.length; i++) {
+          const c = candidates[i] || {};
+          const needles = [];
+          if (c.title) needles.push(String(c.title).slice(0, 24));
+          if (c.modelNumber) needles.push(String(c.modelNumber));
+          if (c.price) needles.push(String(c.price));
+
+          let foundPos = -1;
+          for (let j = 0; j < needles.length; j++) {
+            const p = rawText.indexOf(needles[j], searchFrom);
+            if (p !== -1) {
+              foundPos = p;
+              break;
+            }
+          }
+
+          if (foundPos !== -1) {
+            // Find enclosing '{' and '}' around foundPos
+            let objStart = rawText.lastIndexOf('{', foundPos);
+            if (objStart < searchFrom && objStart < candKeyIdx) objStart = foundPos;
+            let depth = 0;
+            let inStr = false;
+            let esc = false;
+            let objEnd = rawText.length;
+            for (let k = Math.max(0, objStart); k < rawText.length; k++) {
+              const ch = rawText[k];
+              if (inStr) {
+                if (esc) {
+                  esc = false;
+                } else if (ch === '\\') {
+                  esc = true;
+                } else if (ch === '"') {
+                  inStr = false;
+                }
+                continue;
+              }
+              if (ch === '"') {
+                inStr = true;
+              } else if (ch === '{') {
+                depth += 1;
+              } else if (ch === '}') {
+                depth -= 1;
+                if (depth === 0) {
+                  objEnd = k + 1;
+                  break;
+                }
+              }
+            }
+
+            const byteStart = getUtf8ByteLength(rawText.slice(0, Math.max(0, objStart)));
+            const byteEnd = getUtf8ByteLength(rawText.slice(0, objEnd));
+            ranges.push({ byteStart: byteStart, byteEnd: byteEnd });
+            searchFrom = Math.max(searchFrom, objEnd);
+          } else {
+            ranges.push(null);
+          }
+        }
+        return ranges;
+      }
+
+      function resolveCandidatesWithGrounding(rawCandidates, rawText, groundingChunks, groundingSupports, useSearch) {
+        const chunks = Array.isArray(groundingChunks) ? groundingChunks : [];
+        const supports = Array.isArray(groundingSupports) ? groundingSupports : [];
+        const byteRanges = useSearch ? computeCandidateByteRanges(rawText, rawCandidates) : [];
+        const usedChunkIndices = new Set();
+
+        return rawCandidates.map(function (c, idx) {
+          const priceNum = Number(String(c.price || 0).replace(/[^\d]/g, ''));
+          const title = c.title || '';
+          const modelNumber = c.modelNumber || '';
+          const shop = c.shop || '主要ECサイト';
+          const sourceDomain = c.sourceDomain || '';
+          const rawUrl = (typeof c.url === 'string') ? c.url.trim() : '';
+
+          const targetDomains = getShopDomainsForText(shop, sourceDomain);
+          let resolvedUrl = '';
+          let linkType = 'search';
+          let sourceTitle = '';
+
+          if (useSearch) {
+            // 1. groundingSupports でこの候補のテキスト範囲・価格に直接紐づく chunk を探す（最優先）
+            const supportChunkScores = new Map();
+            const range = byteRanges[idx];
+            const pricePlain = priceNum > 0 ? String(priceNum) : '';
+            const priceComma = priceNum > 0 ? Math.round(priceNum).toLocaleString('ja-JP') : '';
+
+            for (let s = 0; s < supports.length; s++) {
+              const sup = supports[s];
+              if (!sup || !Array.isArray(sup.chunkIndices) || sup.chunkIndices.length === 0) continue;
+
+              let relevance = 0;
+              if (range && typeof sup.startIndex === 'number' && typeof sup.endIndex === 'number') {
+                if (sup.endIndex > range.byteStart && sup.startIndex < range.byteEnd) {
+                  relevance += 5;
+                }
+              }
+
+              const segText = (sup.text || '');
+              if (segText) {
+                if (pricePlain && (segText.indexOf(pricePlain) !== -1 || segText.indexOf(priceComma) !== -1)) {
+                  relevance += 4;
+                }
+                if (modelNumber && segText.toLowerCase().indexOf(modelNumber.toLowerCase()) !== -1) {
+                  relevance += 3;
+                }
+                if (shop && segText.toLowerCase().indexOf(shop.toLowerCase()) !== -1) {
+                  relevance += 2;
+                }
+              }
+
+              if (relevance > 0) {
+                for (let ci = 0; ci < sup.chunkIndices.length; ci++) {
+                  const chunkIdx = sup.chunkIndices[ci];
+                  const chunk = chunks[chunkIdx];
+                  if (!chunk || !chunk.url) continue;
+                  const domBonus = chunkMatchesDomains(chunk, targetDomains) * 3;
+                  const totalScore = relevance + domBonus + (usedChunkIndices.has(chunkIdx) ? 0 : 1);
+                  const prev = supportChunkScores.get(chunkIdx) || 0;
+                  if (totalScore > prev) {
+                    supportChunkScores.set(chunkIdx, totalScore);
+                  }
+                }
+              }
+            }
+
+            if (supportChunkScores.size > 0) {
+              let bestIdx = -1;
+              let bestScore = -1;
+              supportChunkScores.forEach(function (score, chunkIdx) {
+                if (score > bestScore) {
+                  bestScore = score;
+                  bestIdx = chunkIdx;
+                }
+              });
+              if (bestIdx !== -1 && chunks[bestIdx]) {
+                resolvedUrl = chunks[bestIdx].url;
+                sourceTitle = extractHostLabel(chunks[bestIdx].url, chunks[bestIdx].title);
+                linkType = 'direct';
+                usedChunkIndices.add(bestIdx);
+              }
+            }
+
+            // 2. モデルが直接返した非検索URL（商品ページURL）がある場合
+            if (!resolvedUrl && rawUrl && !isSearchResultUrl(rawUrl)) {
+              resolvedUrl = rawUrl;
+              sourceTitle = extractHostLabel(rawUrl, sourceDomain || shop);
+              linkType = 'direct';
+            }
+
+            // 3. groundingChunks 全体からショップドメイン一致するページを探す
+            if (!resolvedUrl && chunks.length > 0 && targetDomains.length > 0) {
+              let bestIdx = -1;
+              let bestScore = 0;
+              for (let k = 0; k < chunks.length; k++) {
+                const matchScore = chunkMatchesDomains(chunks[k], targetDomains);
+                if (matchScore > 0) {
+                  const adjusted = matchScore * 2 + (usedChunkIndices.has(k) ? 0 : 1);
+                  if (adjusted > bestScore) {
+                    bestScore = adjusted;
+                    bestIdx = k;
+                  }
+                }
+              }
+              if (bestIdx !== -1 && chunks[bestIdx]) {
+                resolvedUrl = chunks[bestIdx].url;
+                sourceTitle = extractHostLabel(chunks[bestIdx].url, chunks[bestIdx].title);
+                linkType = 'direct';
+                usedChunkIndices.add(bestIdx);
+              }
+            }
+
+            // 4. それでも未割当で未使用の groundingChunk があれば順番に割り当て（価格取得の参照ページ）
+            if (!resolvedUrl && chunks.length > 0) {
+              for (let k = 0; k < chunks.length; k++) {
+                if (!usedChunkIndices.has(k) && chunks[k] && chunks[k].url) {
+                  resolvedUrl = chunks[k].url;
+                  sourceTitle = extractHostLabel(chunks[k].url, chunks[k].title);
+                  linkType = 'direct';
+                  usedChunkIndices.add(k);
+                  break;
+                }
+              }
+            }
+          }
+
+          return {
+            title: title,
+            modelNumber: modelNumber,
+            shop: shop,
+            price: priceNum > 0 ? priceNum : 0,
+            shipping: c.shipping || '',
+            note: c.note || '',
+            url: resolvedUrl,
+            linkType: linkType,
+            sourceTitle: sourceTitle
+          };
+        });
       }
 
       function getBudgetInfo(item) {
@@ -696,7 +1019,6 @@
           settings = Object.assign({}, DEFAULT_SETTINGS);
         }
 
-        // 旧バージョンのAPIキーが残っていれば引き継ぎ
         if (!settings.apiKey) {
           try {
             for (let i = 0; i < LEGACY_API_KEY_CANDIDATES.length; i++) {
@@ -770,9 +1092,10 @@
           }
         }
 
+        // スマートスキップは現在の Web検索ON/OFF 設定と一致する場合のみ優先する
         if (includeSmartSkip && settings.smartSkip && settings.smartSkip.model) {
           const skipSearch = Boolean(settings.smartSkip.useSearch);
-          if (!skipSearch || settings.useWebSearch) {
+          if (skipSearch === Boolean(settings.useWebSearch)) {
             const skipKey = settings.smartSkip.model + '|' + String(skipSearch);
             const idx = deduped.findIndex(function (t) {
               return (t.model + '|' + String(t.useSearch)) === skipKey;
@@ -826,7 +1149,7 @@
         const body = {
           contents: [{ parts: [{ text: promptText }] }],
           generationConfig: target.useSearch
-            ? { temperature: 0.2 }
+            ? { temperature: 0.1 }
             : { responseMimeType: 'application/json', temperature: 0.3 }
         };
 
@@ -866,16 +1189,31 @@
           ? parts.map(function (p) { return p.text || ''; }).join('\n').trim()
           : '';
 
-        const groundingChunks = (candidate && candidate.groundingMetadata && Array.isArray(candidate.groundingMetadata.groundingChunks))
-          ? candidate.groundingMetadata.groundingChunks
+        const gm = (candidate && candidate.groundingMetadata) || {};
+
+        const groundingChunks = Array.isArray(gm.groundingChunks)
+          ? gm.groundingChunks
               .filter(function (c) { return c && c.web && c.web.uri; })
               .map(function (c) { return { title: c.web.title || c.web.uri, url: c.web.uri }; })
+          : [];
+
+        const groundingSupports = Array.isArray(gm.groundingSupports)
+          ? gm.groundingSupports.map(function (s) {
+              const seg = (s && s.segment) || {};
+              return {
+                startIndex: typeof seg.startIndex === 'number' ? seg.startIndex : null,
+                endIndex: typeof seg.endIndex === 'number' ? seg.endIndex : null,
+                text: seg.text || '',
+                chunkIndices: Array.isArray(s.groundingChunkIndices) ? s.groundingChunkIndices : []
+              };
+            })
           : [];
 
         return {
           text: text,
           ms: elapsedMs,
-          groundingChunks: groundingChunks
+          groundingChunks: groundingChunks,
+          groundingSupports: groundingSupports
         };
       }
 
@@ -885,7 +1223,7 @@
 
         const lines = [
           'あなたは日本のネットショッピングに詳しい購買リサーチャーです。',
-          '以下の商品について、日本の主要ECサイト（Amazon、楽天市場、Yahoo!ショッピング、ヨドバシ.com、価格.com等）における最安値の目安とおすすめ商品候補3〜5件を調査し、必ずJSONオブジェクトのみで返答してください。',
+          '以下の商品について、日本の主要ECサイト（Amazon、楽天市場、Yahoo!ショッピング、ヨドバシ.com、ビックカメラ、価格.com、公式ストア等）における最安値とおすすめ商品候補3〜5件を調査し、必ずJSONオブジェクトのみで返答してください。',
           '',
           '【調査対象】',
           '- 商品名: ' + (item.name || ''),
@@ -899,8 +1237,8 @@
             ? '※型番が指定されているため、該当型番の価格比較と購入時の注意点（並行輸入品・送料・ポイント差など）を重視してください。'
             : '※型番が未指定のため、条件に合う代表的なおすすめ型番・定番モデルを複数提案してください。',
           useSearch
-            ? '※Google検索結果に基づき、可能な限り最新の実勢価格と実在する参考URLを記載してください。'
-            : '※日本の一般的な実勢相場に基づき、現実的な価格帯（税込円）を整数で提示してください。',
+            ? '※重要（Google検索使用時）: 必ずGoogle検索で実際に確認できた「個別商品ページ」または「価格.com等の商品別価格ページ」の価格のみを候補に入れてください。各候補には価格を確認したサイトのドメイン（sourceDomain）を正確に記載してください。検索結果一覧ページのURL（/s?k= や /search/ 等）や推測URLは絶対に url に入れないでください（正確な個別商品ページURLが分かるときだけ記載し、不明なら空文字にしてください）。'
+            : '※日本の一般的な実勢相場に基づき、現実的な価格帯（税込円）を整数で提示してください。url は空文字にしてください。',
           '',
           '【出力JSONスキーマ（厳守・マークダウン装飾不要）】',
           '{',
@@ -911,11 +1249,12 @@
           '    {',
           '      "title": "具体的な商品名・型番",',
           '      "modelNumber": "型番（分かれば）",',
-          '      "shop": "Amazon / 楽天市場 / Yahoo!ショッピング / ヨドバシ など",',
+          '      "shop": "Amazon / 楽天市場 / Yahoo!ショッピング / ヨドバシ / 価格.com など",',
+          '      "sourceDomain": "amazon.co.jp / item.rakuten.co.jp / kakaku.com など価格を確認したドメイン",',
           '      "price": 12800,',
           '      "shipping": "送料無料 / 送料550円 など",',
           '      "note": "特徴や選び方のポイント（30〜60文字）",',
-          '      "url": "実在URLが分かれば記載、不明なら空文字"',
+          '      "url": "正確な個別商品ページURLが分かれば記載、検索結果URLや不明時は必ず空文字"',
           '    }',
           '  ]',
           '}'
@@ -933,41 +1272,35 @@
           try {
             const res = await callGeminiOnce(target, prompt);
             const parsed = extractJsonFromText(res.text);
-            const candidates = Array.isArray(parsed.candidates) ? parsed.candidates : [];
+            const rawCandidates = Array.isArray(parsed.candidates) ? parsed.candidates : [];
 
-            const normalizedCandidates = candidates
-              .map(function (c, idx) {
-                const priceNum = Number(String(c.price || 0).replace(/[^\d]/g, ''));
-                let url = (typeof c.url === 'string' && /^https?:\/\//i.test(c.url.trim())) ? c.url.trim() : '';
-                if (!url && res.groundingChunks && res.groundingChunks[idx]) {
-                  url = res.groundingChunks[idx].url;
-                }
-                return {
-                  title: c.title || item.name,
-                  modelNumber: c.modelNumber || '',
-                  shop: c.shop || '主要ECサイト',
-                  price: priceNum > 0 ? priceNum : 0,
-                  shipping: c.shipping || '',
-                  note: c.note || '',
-                  url: url
-                };
-              })
-              .sort(function (a, b) {
-                if (a.price <= 0 && b.price <= 0) return 0;
-                if (a.price <= 0) return 1;
-                if (b.price <= 0) return -1;
-                return a.price - b.price;
-              });
+            const resolved = resolveCandidatesWithGrounding(
+              rawCandidates,
+              res.text,
+              res.groundingChunks,
+              res.groundingSupports,
+              target.useSearch
+            ).map(function (c) {
+              if (!c.title) c.title = item.name;
+              return c;
+            }).sort(function (a, b) {
+              if (a.price <= 0 && b.price <= 0) return 0;
+              if (a.price <= 0) return 1;
+              if (b.price <= 0) return -1;
+              return a.price - b.price;
+            });
 
             let lowestPrice = Number(String(parsed.lowestPrice || 0).replace(/[^\d]/g, ''));
-            if ((!lowestPrice || lowestPrice <= 0) && normalizedCandidates.length > 0 && normalizedCandidates[0].price > 0) {
-              lowestPrice = normalizedCandidates[0].price;
+            if ((!lowestPrice || lowestPrice <= 0) && resolved.length > 0 && resolved[0].price > 0) {
+              lowestPrice = resolved[0].price;
             }
 
             let lowestShop = parsed.lowestShop || '';
-            if (!lowestShop && normalizedCandidates.length > 0) {
-              lowestShop = normalizedCandidates[0].shop;
+            if (!lowestShop && resolved.length > 0) {
+              lowestShop = resolved[0].shop;
             }
+
+            const directCount = resolved.filter(function (c) { return c.linkType === 'direct'; }).length;
 
             attemptLog.push({
               label: target.label,
@@ -976,7 +1309,7 @@
               ok: true,
               status: 200,
               ms: res.ms,
-              note: '候補 ' + normalizedCandidates.length + ' 件を取得'
+              note: '候補 ' + resolved.length + ' 件（直リンク ' + directCount + ' 件 / 参照元 ' + res.groundingChunks.length + ' 件）'
             });
 
             settings.smartSkip = {
@@ -994,7 +1327,7 @@
               lowestPrice: lowestPrice,
               lowestShop: lowestShop || 'EC相場',
               summary: parsed.summary || '',
-              candidates: normalizedCandidates,
+              candidates: resolved,
               groundingChunks: res.groundingChunks || [],
               attemptLog: attemptLog
             };
@@ -1023,7 +1356,7 @@
       }
 
       // ============================================================
-      // 試行ログ描画関数（完全版）
+      // 試行ログ描画関数
       // ============================================================
       function renderAttemptLog(containerEl, attemptLog) {
         if (!containerEl) return;
@@ -1204,7 +1537,9 @@
               const chosen = btn.getAttribute('data-select-model') || '';
               document.getElementById('inputCustomModel').value = chosen;
               settings.customModel = chosen;
+              settings.smartSkip = null;
               saveSettings();
+              syncSettingsModalUI();
               showToast('カスタム優先モデルに ' + chosen + ' を設定しました');
             });
           });
@@ -1227,14 +1562,13 @@
 
       function disableWebSearchQuick() {
         settings.useWebSearch = false;
-        if (settings.smartSkip && settings.smartSkip.useSearch) {
-          settings.smartSkip = null;
-        }
+        settings.smartSkip = null;
         saveSettings();
         syncSettingsModalUI();
+        renderHeaderStats();
         const banner = document.getElementById('banner429');
         if (banner) banner.classList.add('hidden');
-        showToast('Web検索をOFFにしました（相場推定モードで高速動作します）');
+        showToast('Web検索をOFFにしました（相場推定モードで動作します）');
         renderDetailPanel(false);
       }
 
@@ -1536,6 +1870,15 @@
           mobileAlertEl.classList.add('hidden');
         }
 
+        const modeBadge = document.getElementById('webSearchModeBadge');
+        if (settings.useWebSearch) {
+          modeBadge.textContent = '🌐 Web検索ON';
+          modeBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          modeBadge.textContent = '📊 相場推定のみ';
+          modeBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
+        }
+
         const skipBadge = document.getElementById('smartSkipBadge');
         if (settings.smartSkip && settings.smartSkip.model) {
           skipBadge.textContent = '⚡ ' + settings.smartSkip.model;
@@ -1748,7 +2091,7 @@
             '<div class="h-64 flex flex-col items-center justify-center text-center text-slate-400 space-y-2">' +
               '<div class="text-3xl">🔎</div>' +
               '<p class="text-sm font-semibold text-slate-600">商品を選択すると詳細・候補が表示されます</p>' +
-              '<p class="text-xs">最安値候補・各ECサイト検索リンク・購入アドバイスをここで確認できます。</p>' +
+              '<p class="text-xs">価格を取得した商品ページへの直リンクやEC検索リンクをここで確認できます。</p>' +
             '</div>';
           return;
         }
@@ -1792,7 +2135,7 @@
           bodySectionHtml =
             '<div class="p-6 rounded-2xl bg-indigo-50/60 border border-indigo-100 text-center space-y-2">' +
               '<div class="w-7 h-7 mx-auto border-[3px] border-indigo-600 border-t-transparent rounded-full animate-spin"></div>' +
-              '<div class="text-xs font-bold text-indigo-800">最安値と商品候補を自動リサーチ中...</div>' +
+              '<div class="text-xs font-bold text-indigo-800">最安値と商品ページを自動リサーチ中...</div>' +
               '<div class="text-[11px] text-indigo-600/80">下のECサイト検索リンクから直接確認することもできます。</div>' +
             '</div>';
         } else if (item.status === 'error') {
@@ -1814,13 +2157,29 @@
             '</div>';
         } else {
           const candidates = Array.isArray(item.candidates) ? item.candidates : [];
+
+          const estimateNoticeHtml = (item.sourceType === 'estimate')
+            ? '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+                '<span>現在「📊 相場推定」の結果です。実売の商品ページへ直接飛ぶには「Web検索」をONにして再調査してください。</span>' +
+                '<button type="button" data-detail-action="enable-web-research" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] transition">🌐 Web検索ONで再調査</button>' +
+              '</div>'
+            : '';
+
           const candidatesHtml = candidates.length > 0
             ? candidates.map(function (c, idx) {
-                const shopUrl = getShopUrlForCandidate(c, searchQuery);
+                const hasDirectUrl = (c.linkType === 'direct' || (c.url && !isSearchResultUrl(c.url))) && Boolean(c.url);
+                const directUrl = hasDirectUrl ? c.url : '';
+                const shopSearchUrl = buildShopSearchUrl(c, searchQuery);
                 const descUrl = 'https://www.google.com/search?q=' + encodeURIComponent((c.title || searchQuery) + ' 仕様 レビュー');
+
                 const rankBadge = idx === 0
                   ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">最安候補</span>'
                   : '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold">候補' + (idx + 1) + '</span>';
+
+                const linkStatusBadge = hasDirectUrl
+                  ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">🔗 取得元ページあり</span>'
+                  : '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px]">検索リンク</span>';
+
                 const modelLine = c.modelNumber
                   ? '<div class="text-[10px] font-mono text-slate-500 mt-0.5">型番: ' + escapeHtml(c.modelNumber) + '</div>'
                   : '';
@@ -1831,13 +2190,25 @@
                   ? '<p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">' + escapeHtml(c.note) + '</p>'
                   : '';
 
+                const sourceHostCaption = hasDirectUrl && c.sourceTitle
+                  ? '<div class="text-[10px] text-emerald-700 mt-1 truncate">価格取得元: ' + escapeHtml(c.sourceTitle) + '</div>'
+                  : '';
+
+                const actionButtonsHtml = hasDirectUrl
+                  ? '<a href="' + escapeHtml(directUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm transition">🔗 価格取得元の商品ページへ ↗</a>' +
+                    '<a href="' + escapeHtml(shopSearchUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">🔍 ショップ検索 ↗</a>' +
+                    '<a href="' + escapeHtml(descUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">仕様・レビュー ↗</a>'
+                  : '<a href="' + escapeHtml(shopSearchUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">🔍 ショップで検索 ↗</a>' +
+                    '<a href="' + escapeHtml(descUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">商品説明・レビュー ↗</a>';
+
                 return (
                   '<div class="p-3 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white transition">' +
                     '<div class="flex items-start justify-between gap-2">' +
                       '<div class="min-w-0">' +
-                        '<div class="flex items-center gap-1.5 mb-0.5">' +
+                        '<div class="flex items-center flex-wrap gap-1.5 mb-0.5">' +
                           rankBadge +
                           '<span class="text-[11px] font-bold text-slate-600">' + escapeHtml(c.shop || '主要EC') + '</span>' +
+                          linkStatusBadge +
                         '</div>' +
                         '<div class="text-xs font-bold text-slate-900 leading-snug">' + escapeHtml(c.title || item.name) + '</div>' +
                         modelLine +
@@ -1848,10 +2219,8 @@
                       '</div>' +
                     '</div>' +
                     noteLine +
-                    '<div class="flex flex-wrap gap-2 mt-2.5">' +
-                      '<a href="' + escapeHtml(shopUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">ショップで探す ↗</a>' +
-                      '<a href="' + escapeHtml(descUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">商品説明・レビュー ↗</a>' +
-                    '</div>' +
+                    sourceHostCaption +
+                    '<div class="flex flex-wrap gap-1.5 mt-2.5">' + actionButtonsHtml + '</div>' +
                   '</div>'
                 );
               }).join('')
@@ -1867,15 +2236,19 @@
 
           const refs = Array.isArray(item.groundingChunks) ? item.groundingChunks : [];
           const refsHtml = refs.length > 0
-            ? '<div class="pt-2 border-t border-slate-100"><div class="text-[11px] font-bold text-slate-500 mb-1">Web検索の参照元</div><div class="flex flex-wrap gap-1.5">' +
-              refs.slice(0, 5).map(function (r) {
-                return '<a href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] text-indigo-600 hover:underline bg-indigo-50 px-2 py-0.5 rounded-md truncate max-w-[200px]">' + escapeHtml(r.title) + ' ↗</a>';
-              }).join('') +
-              '</div></div>'
+            ? '<div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-1.5">' +
+                '<div class="text-[11px] font-bold text-emerald-900">🌐 AIが価格を参照した実ページ一覧（' + refs.length + '件）</div>' +
+                '<div class="flex flex-wrap gap-1.5">' +
+                  refs.map(function (r, idx) {
+                    return '<a href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 bg-white hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg max-w-full truncate transition">[' + (idx + 1) + '] ' + escapeHtml(r.title) + ' ↗</a>';
+                  }).join('') +
+                '</div>' +
+              '</div>'
             : '';
 
           bodySectionHtml =
             '<div class="space-y-3">' +
+              estimateNoticeHtml +
               summaryHtml +
               memoHtml +
               '<div>' +
@@ -1951,6 +2324,14 @@
             if (action === 'edit') openEditModal(item.id);
             if (action === 'delete') deleteItem(item.id);
             if (action === 'settings') openSettingsModal();
+            if (action === 'enable-web-research') {
+              settings.useWebSearch = true;
+              settings.smartSkip = null;
+              saveSettings();
+              syncSettingsModalUI();
+              renderHeaderStats();
+              runItemResearch(item.id);
+            }
           });
         });
       }
@@ -2118,12 +2499,21 @@
         });
 
         document.getElementById('btnSaveSettings').addEventListener('click', function () {
+          const prevWebSearch = Boolean(settings.useWebSearch);
+          const prevCustomModel = (settings.customModel || '').trim();
+
           settings.apiKey = (document.getElementById('inputApiKey').value || '').trim();
           settings.useWebSearch = Boolean(document.getElementById('toggleWebSearch').checked);
           settings.customModel = (document.getElementById('inputCustomModel').value || '').trim();
-          if (!settings.useWebSearch && settings.smartSkip && settings.smartSkip.useSearch) {
+
+          // Web検索のON/OFFやカスタムモデルが変更されたらスマートスキップをリセット
+          if (prevWebSearch !== settings.useWebSearch || prevCustomModel !== settings.customModel) {
             settings.smartSkip = null;
           }
+          if (settings.smartSkip && Boolean(settings.smartSkip.useSearch) !== settings.useWebSearch) {
+            settings.smartSkip = null;
+          }
+
           saveSettings();
           syncSettingsModalUI();
           renderHeaderStats();
