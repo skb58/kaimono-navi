@@ -23,8 +23,8 @@
               '100%': { backgroundPosition: '200% 0' },
             },
             fadeOutSlide: {
-              '0%': { opacity: '1', transform: 'translateX(0) scale(1)', maxHeight: '200px' },
-              '60%': { opacity: '0', transform: 'translateX(24px) scale(0.98)', maxHeight: '200px' },
+              '0%': { opacity: '1', transform: 'translateX(0) scale(1)', maxHeight: '220px' },
+              '60%': { opacity: '0', transform: 'translateX(24px) scale(0.98)', maxHeight: '220px' },
               '100%': { opacity: '0', transform: 'translateX(24px) scale(0.96)', maxHeight: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px', borderWidth: '0px' },
             },
             slideUpSheet: {
@@ -38,7 +38,7 @@
           },
           animation: {
             shimmer: 'shimmer 1.8s infinite linear',
-            fadeOutSlide: 'fadeOutSlide 0.38s ease-out forwards',
+            fadeOutSlide: 'fadeOutSlide 0.36s ease-out forwards',
             slideUpSheet: 'slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards',
             popIn: 'popIn 0.22s ease-out forwards',
           }
@@ -50,39 +50,51 @@
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
 
   <!-- ==================== ヘッダー ==================== -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
       <!-- ブランドロゴ -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">カイモノ最安ナビ</h1>
-          <p class="text-[11px] sm:text-xs text-slate-500 truncate">登録するだけ・自動で日本の最安値をリサーチ</p>
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">カイモノ最安ナビ</h1>
+          <p class="text-[10px] sm:text-xs text-slate-500 truncate hidden xs:block">登録するだけ・自動で最安値をリサーチ</p>
         </div>
       </div>
 
-      <!-- 合計金額 & 購入履歴ボタン -->
-      <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+      <!-- 合計金額・API設定・購入履歴 -->
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <!-- 最安予想合計 -->
-        <div class="bg-emerald-50/90 border border-emerald-200/80 rounded-xl px-3 py-1.5 text-right">
-          <div class="text-[10px] font-medium text-emerald-700 leading-tight flex items-center justify-end gap-1">
-            <span>最安予想合計</span>
-            <span id="header-item-count" class="bg-emerald-600 text-white rounded-full px-1.5 py-0.5 text-[9px] font-bold">0点</span>
+        <div class="bg-emerald-50/90 border border-emerald-200/80 rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-right">
+          <div class="text-[9px] sm:text-[10px] font-semibold text-emerald-700 leading-tight flex items-center justify-end gap-1">
+            <span class="hidden sm:inline">最安予想合計</span>
+            <span class="sm:hidden">予想計</span>
+            <span id="header-item-count" class="bg-emerald-600 text-white rounded-full px-1.5 py-0.5 text-[9px] font-bold">0品</span>
           </div>
-          <div id="header-total-price" class="text-base sm:text-lg font-extrabold text-emerald-700 tracking-tight leading-tight">¥0</div>
+          <div id="header-total-price" class="text-sm sm:text-lg font-extrabold text-emerald-700 tracking-tight leading-tight">¥0</div>
         </div>
 
+        <!-- API設定＆接続状態ボタン -->
+        <button id="open-settings-btn" type="button" title="API設定・接続テスト"
+          class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 active:scale-95 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer border border-slate-200/70">
+          <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0 ring-2 ring-white"></span>
+          <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden md:inline">API設定</span>
+        </button>
+
         <!-- 購入履歴ボタン -->
-        <button id="open-history-btn" type="button"
-          class="relative inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 active:scale-95 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
-          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="open-history-btn" type="button" title="購入履歴"
+          class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 active:scale-95 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer border border-slate-200/70">
+          <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span class="hidden sm:inline">購入履歴</span>
+          <span class="hidden md:inline">購入履歴</span>
           <span id="history-count-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </button>
       </div>
@@ -90,7 +102,24 @@
   </header>
 
   <!-- ==================== メインコンテンツ ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6">
+
+    <!-- 接続エラー案内バナー（直近のリサーチが認証エラー等で失敗したときのみ表示） -->
+    <div id="api-alert-banner" class="hidden mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5 text-xs sm:text-sm text-amber-900">
+        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+        </svg>
+        <div>
+          <span class="font-bold" id="api-alert-title">自動リサーチの接続にAPIキー設定が必要な可能性があります。</span>
+          <span class="text-amber-800 block sm:inline sm:ml-1" id="api-alert-desc">ローカルHTMLや外部ブラウザで開いている場合は、「API設定」から無料のGemini APIキーを設定してください。</span>
+        </div>
+      </div>
+      <button type="button" id="banner-open-settings-btn"
+        class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition cursor-pointer shrink-0">
+        API設定・接続テストを開く
+      </button>
+    </div>
 
     <!-- 入力フォームカード -->
     <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 mb-6">
@@ -105,13 +134,13 @@
               </svg>
             </div>
             <input id="item-name-input" type="text" required autocomplete="off"
-              placeholder="買うものを入力（例：アタックZERO 詰め替え、単3エネループ）"
+              placeholder="買うものを入力（例：無洗米5kg、単3充電池、ティッシュ5箱）"
               class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm sm:text-base transition" />
           </div>
 
-          <!-- 個数 -->
+          <!-- 個数 & メモ -->
           <div class="grid grid-cols-12 md:col-span-4 gap-2.5">
-            <div class="col-span-4 sm:col-span-4">
+            <div class="col-span-4">
               <label for="item-qty-input" class="sr-only">個数</label>
               <div class="flex items-center border border-slate-300 rounded-xl bg-slate-50/50 overflow-hidden h-full">
                 <span class="pl-2.5 pr-1 text-xs text-slate-500 font-medium shrink-0">数</span>
@@ -119,11 +148,10 @@
                   class="w-full py-3 pr-2 bg-transparent text-center font-semibold text-sm sm:text-base outline-none" />
               </div>
             </div>
-            <!-- メモ -->
-            <div class="col-span-8 sm:col-span-8">
+            <div class="col-span-8">
               <label for="item-memo-input" class="sr-only">メモ（容量・条件など）</label>
               <input id="item-memo-input" type="text" autocomplete="off"
-                placeholder="メモ（容量・色など任意）"
+                placeholder="メモ（容量・型番・色など）"
                 class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition" />
             </div>
           </div>
@@ -160,9 +188,9 @@
 
       <!-- ==================== 左カラム：買い物リスト ==================== -->
       <section class="lg:col-span-7 space-y-3.5">
-        <!-- コントロールバー（並び替え・検索・一括更新） -->
+        <!-- コントロールバー -->
         <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
               買い物リスト
               <span id="list-active-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700">0</span>
@@ -180,8 +208,8 @@
               <select id="sort-select"
                 class="appearance-none bg-white border border-slate-200 hover:border-slate-300 rounded-xl pl-3 pr-8 py-2 text-xs sm:text-sm font-medium text-slate-700 shadow-2xs outline-none focus:border-indigo-500 cursor-pointer transition">
                 <option value="newest">登録順（新しい順）</option>
-                <option value="price-asc">価格が安い順</option>
-                <option value="price-desc">価格が高い順</option>
+                <option value="price-asc">最安値が安い順</option>
+                <option value="price-desc">最安値が高い順</option>
                 <option value="name-asc">商品名順</option>
               </select>
               <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -205,7 +233,7 @@
           </div>
           <h3 class="text-base font-bold text-slate-800 mb-1.5">買い物リストはまだ空です</h3>
           <p class="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
-            上の入力欄から商品名を登録するか、<span class="font-semibold text-indigo-600">ワンタップお試し登録</span>のチップをタップすると、自動で日本の最安値ショップと候補商品をリサーチします。
+            上の入力欄から商品名を登録するか、<span class="font-semibold text-indigo-600">ワンタップお試し登録</span>のチップをタップすると、自動で日本の最安値ショップと商品候補をリサーチします。
           </p>
         </div>
       </section>
@@ -221,16 +249,143 @@
 
   <!-- ==================== モバイル用ボトムシート詳細モーダル ==================== -->
   <div id="mobile-detail-modal" class="fixed inset-0 z-40 hidden lg:hidden" role="dialog" aria-modal="true">
-    <!-- オーバーレイ -->
     <div id="mobile-detail-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
-    <!-- ボトムシート本体 -->
     <div class="absolute inset-x-0 bottom-0 max-h-[88vh] bg-white rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-slideUpSheet">
-      <!-- ドラッグハンドル風バー -->
       <div class="pt-3 pb-1 flex justify-center shrink-0 cursor-pointer" id="mobile-detail-handle">
         <div class="w-12 h-1.5 rounded-full bg-slate-300"></div>
       </div>
       <div id="mobile-detail-content" class="flex-1 overflow-y-auto flex flex-col">
         <!-- JSで描画 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== API設定 ＆ 接続テストモーダル ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div id="settings-modal-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-xl max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-popIn">
+      <!-- ヘッダー -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/80">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">API設定 ＆ 接続テスト</h2>
+            <p class="text-xs text-slate-500">最安値自動リサーチの接続設定と動作診断</p>
+          </div>
+        </div>
+        <button id="close-settings-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer" aria-label="閉じる">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- ボディ -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <!-- 現在のステータス -->
+        <div id="settings-status-card" class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="settings-modal-dot" class="w-3 h-3 rounded-full bg-slate-400 shrink-0"></span>
+            <div class="min-w-0">
+              <div id="settings-status-label" class="text-xs sm:text-sm font-bold text-slate-800">接続状態：未確認</div>
+              <div id="settings-status-sub" class="text-[11px] text-slate-500 truncate">接続テストを実行すると利用可能なモデルを診断します</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gemini APIキー設定フォーム -->
+        <form id="api-settings-form" class="space-y-4">
+          <div>
+            <label for="api-key-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+              Gemini API キー（ローカル実行・外部ブラウザ実行時は必須）
+            </label>
+            <div class="flex gap-2">
+              <div class="relative flex-1">
+                <input id="api-key-input" type="password" autocomplete="off" spellcheck="false"
+                  placeholder="AIzaSy...（Canvasプレビュー内は空欄のままでも可）"
+                  class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-mono transition" />
+                <button type="button" id="toggle-api-key-vis-btn" title="表示/非表示を切り替え"
+                  class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-700 transition cursor-pointer">
+                  <svg id="eye-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+              キーはこのブラウザの <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">localStorage</code> のみに保存され、GoogleのAPI以外へは送信されません。
+            </p>
+          </div>
+
+          <!-- Web検索グラウンディングON/OFFトグル -->
+          <div class="rounded-xl border border-slate-200 p-3.5 flex items-center justify-between gap-3 bg-white">
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800">Google検索グラウンディング（Web検索）</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">ONにすると最新の実勢価格をWeb検索で取得します（失敗時は自動で相場推定へ切替）</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="grounding-toggle" type="checkbox" class="sr-only peer" checked />
+              <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+
+          <!-- 保存・削除ボタン -->
+          <div class="flex items-center flex-wrap gap-2">
+            <button type="submit"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+              設定を保存
+            </button>
+            <button type="button" id="clear-api-key-btn"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              保存キーを削除
+            </button>
+          </div>
+        </form>
+
+        <!-- 接続テストセクション -->
+        <div class="border-t border-slate-200 pt-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800">API接続テスト＆フォールバック診断</h3>
+              <p class="text-[11px] text-slate-500">各モデル・モードを順番にテストし、結果とHTTPステータスを表示します</p>
+            </div>
+            <button type="button" id="run-connection-test-btn"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 shrink-0 cursor-pointer">
+              <svg id="test-btn-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+              </svg>
+              <span id="test-btn-text">接続テストを実行</span>
+            </button>
+          </div>
+
+          <!-- テスト結果ログ表示エリア -->
+          <div id="connection-test-results" class="hidden rounded-xl border border-slate-200 bg-slate-900 text-slate-100 p-3.5 space-y-2 text-xs font-mono">
+            <!-- JSで動的描画 -->
+          </div>
+        </div>
+
+        <!-- 無料APIキーの取得手順 -->
+        <details class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 text-xs text-slate-700">
+          <summary class="font-bold text-indigo-900 cursor-pointer select-none flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+            </svg>
+            Google AI Studio での無料APIキー取得手順（1分で完了）
+          </summary>
+          <ol class="list-decimal list-inside space-y-1.5 mt-2.5 text-slate-600 leading-relaxed pl-1">
+            <li>
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-700 font-semibold underline hover:text-indigo-900">Google AI Studio（APIキー発行ページ）</a> を開いてGoogleアカウントでログインします。
+            </li>
+            <li>「<strong>APIキーを作成（Create API key）</strong>」をクリックし、発行された <code class="bg-white px-1 py-0.5 rounded border border-indigo-100">AIzaSy...</code> の文字列をコピーします。</li>
+            <li>上の入力欄に貼り付けて「<strong>設定を保存</strong>」を押し、「<strong>接続テストを実行</strong>」で成功を確認してください。</li>
+          </ol>
+        </details>
       </div>
     </div>
   </div>
@@ -289,44 +444,60 @@
 
   <script>
     /**
-     * カイモノ最安ナビ - メインアプリケーションスクリプト
-     * -----------------------------------------------------------------
-     * ・商品登録と同時に Gemini API (gemini-3-flash-preview) を呼び出し、
-     *   Google検索グラウンディングを優先利用して日本の最安値・商品候補を調査します。
-     * ・グラウンディング不可時は構造化JSONスキーマへ自動フォールバックします。
-     * ・すべてのデータは localStorage に自動永続化されます。
+     * カイモノ最安ナビ - メインアプリケーションスクリプト（接続診断＆フォールバック強化版）
+     * --------------------------------------------------------------------------------
+     * 1. Canvas環境用空定数 `const apiKey = "";` を維持しつつ、ユーザーが設定モーダルで
+     *    保存した Gemini API キーがあれば優先利用します。
+     * 2. Web検索グラウンディング (`tools: [{ google_search: {} }]`) 使用時は
+     *    `responseMimeType: "application/json"` を一切付与せずHTTP 400を回避します。
+     * 3. 以下の順序で自動フォールバックし、取得方式（Web検索 / 相場推定）を明示します：
+     *    ① gemini-2.5-flash-preview-09-2025 + google_search
+     *    ② gemini-2.5-flash + google_search
+     *    ③ gemini-2.5-flash-preview-09-2025 (JSONモード・相場推定)
+     *    ④ gemini-2.5-flash (JSONモード・相場推定)
+     *    ⑤ gemini-3-flash-preview (予備フォールバック)
      */
+
+    // Canvas環境用の空定数（プレビュー実行時にランタイムがキーを自動注入する用）
+    const apiKey = "";
 
     // =========================================================
     // 1. 定数・設定・アプリケーション状態
     // =========================================================
     const STORAGE_KEYS = {
-      ITEMS: 'kaimono_saiyasu_items_v1',
-      HISTORY: 'kaimono_saiyasu_history_v1',
-      SORT: 'kaimono_saiyasu_sort_v1',
+      ITEMS: 'kaimono_saiyasu_items_v2',
+      HISTORY: 'kaimono_saiyasu_history_v2',
+      SORT: 'kaimono_saiyasu_sort_v2',
+      SETTINGS: 'kaimono_saiyasu_settings_v2',
+      LEGACY_ITEMS: 'kaimono_saiyasu_items_v1',
+      LEGACY_HISTORY: 'kaimono_saiyasu_history_v1',
     };
 
     const QUICK_SUGGESTIONS = [
-      { name: 'アタックZERO 詰め替え', qty: 1, memo: '特大サイズ' },
-      { name: '単3乾電池 エネループ', qty: 1, memo: '4本パック' },
-      { name: 'サーモス 水筒 500ml', qty: 1, memo: '食洗機対応モデル' },
-      { name: 'サントリー 天然水 2L 9本', qty: 1, memo: 'ケース買い' },
-      { name: 'エリエール トイレットペーパー', qty: 1, memo: 'ダブル 12ロール' },
+      { name: 'ティッシュ 5箱パック', qty: 1, memo: 'エリエールやスコッティ等' },
+      { name: '単3充電池 エネループ', qty: 1, memo: '4本パック' },
+      { name: '無洗米 5kg', qty: 1, memo: '国産ブランド米' },
+      { name: '食器用洗剤 詰め替え', qty: 1, memo: 'キュキュット・ジョイ特大' },
+      { name: 'アタックZERO 詰め替え', qty: 1, memo: '超特大サイズ' },
     ];
 
-    // Gemini API 設定（実行環境が自動でキーを注入するため空文字を維持）
-    const GEMINI_API_KEY = '';
-    const GEMINI_MODEL = 'gemini-3-flash-preview';
-    const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-
-    // アプリの状態管理
     const state = {
-      items: [],          // アクティブな買い物リスト
-      history: [],        // 購入済み履歴
-      selectedId: null,   // 現在詳細表示中のアイテムID
-      sortBy: 'newest',   // newest | price-asc | price-desc | name-asc
-      editingManualId: null, // 手動価格・メモ編集中のID
-      activeFetches: new Set(), // 現在リサーチ中のID集合
+      items: [],
+      history: [],
+      selectedId: null,
+      sortBy: 'newest',
+      editingManualId: null,
+      activeFetches: new Set(),
+      settings: {
+        userApiKey: '',
+        enableGrounding: true,
+      },
+      apiStatus: {
+        state: 'unknown', // unknown | ok | error
+        label: '未確認',
+        detail: '',
+        lastModel: '',
+      },
     };
 
     // DOM参照キャッシュ
@@ -348,6 +519,28 @@
       mobileDetailBackdrop: document.getElementById('mobile-detail-backdrop'),
       mobileDetailHandle: document.getElementById('mobile-detail-handle'),
       mobileDetailContent: document.getElementById('mobile-detail-content'),
+      // API設定モーダル & バナー
+      apiStatusDot: document.getElementById('api-status-dot'),
+      apiAlertBanner: document.getElementById('api-alert-banner'),
+      apiAlertTitle: document.getElementById('api-alert-title'),
+      apiAlertDesc: document.getElementById('api-alert-desc'),
+      bannerOpenSettingsBtn: document.getElementById('banner-open-settings-btn'),
+      openSettingsBtn: document.getElementById('open-settings-btn'),
+      settingsModal: document.getElementById('settings-modal'),
+      settingsBackdrop: document.getElementById('settings-modal-backdrop'),
+      closeSettingsBtn: document.getElementById('close-settings-btn'),
+      settingsModalDot: document.getElementById('settings-modal-dot'),
+      settingsStatusLabel: document.getElementById('settings-status-label'),
+      settingsStatusSub: document.getElementById('settings-status-sub'),
+      apiSettingsForm: document.getElementById('api-settings-form'),
+      apiKeyInput: document.getElementById('api-key-input'),
+      toggleApiKeyVisBtn: document.getElementById('toggle-api-key-vis-btn'),
+      groundingToggle: document.getElementById('grounding-toggle'),
+      clearApiKeyBtn: document.getElementById('clear-api-key-btn'),
+      runConnectionTestBtn: document.getElementById('run-connection-test-btn'),
+      testBtnText: document.getElementById('test-btn-text'),
+      connectionTestResults: document.getElementById('connection-test-results'),
+      // 購入履歴モーダル
       openHistoryBtn: document.getElementById('open-history-btn'),
       historyCountBadge: document.getElementById('history-count-badge'),
       historyModal: document.getElementById('history-modal'),
@@ -366,12 +559,10 @@
     // 2. ユーティリティ関数
     // =========================================================
 
-    /** ユニークID生成 */
     function generateId() {
       return 'item_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
     }
 
-    /** HTMLエスケープ */
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -382,13 +573,11 @@
         .replace(/'/g, '&#39;');
     }
 
-    /** 日本円フォーマット */
     function formatYen(amount) {
       if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0) return '—';
       return '¥' + Math.round(amount).toLocaleString('ja-JP');
     }
 
-    /** 日時フォーマット (MM/DD HH:mm) */
     function formatTimestamp(ts) {
       if (!ts) return '';
       const d = new Date(ts);
@@ -399,12 +588,24 @@
       return `${m}/${day} ${h}:${min}`;
     }
 
-    /**
-     * ショップ名と検索キーワードから、リンク切れしない確実な外部EC検索・商品URLを生成
-     * @param {string} shopName
-     * @param {string} queryText
-     * @returns {string}
-     */
+    /** 現在使用すべきAPIキーを返す（ユーザー設定キーがあれば優先、なければCanvas用空定数） */
+    function getActiveApiKey() {
+      const userKey = (state.settings.userApiKey || '').trim();
+      return userKey || apiKey;
+    }
+
+    /** URLが安全な http(s) URL かチェック */
+    function isSafeHttpUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /** ショップ名と検索キーワードから確実なEC検索URLを生成 */
     function buildShopUrl(shopName, queryText) {
       const q = (queryText || '').trim();
       const encoded = encodeURIComponent(q);
@@ -437,40 +638,29 @@
       if (shop.includes('マツキヨ') || shop.includes('マツモトキヨシ')) {
         return `https://www.matsukiyococokara-online.com/store/catalog/product/search?search_word=${encoded}`;
       }
-      if (shop.includes('イオン') || shop.includes('aeon')) {
-        return `https://www.google.com/search?q=${encodeURIComponent('イオン ' + q)}`;
+      if (shop.includes('カインズ') || shop.includes('cainz')) {
+        return `https://www.cainz.com/search/?q=${encoded}`;
       }
-      // その他の実店舗・専門通販はショップ名＋商品名で確実にヒットする検索リンクを生成
       return `https://www.google.com/search?q=${encodeURIComponent((shopName ? shopName + ' ' : '') + q)}`;
     }
 
-    /** メーカー公式・商品説明ページ検索用の外部リンクを生成 */
+    /** メーカー公式・商品説明ページ検索用の外部リンク */
     function buildProductInfoUrl(productName) {
       return `https://www.google.com/search?q=${encodeURIComponent((productName || '') + ' 公式 商品説明 仕様')}`;
     }
 
-    /** ショップ名に応じたバッジスタイル（Tailwindクラス） */
+    /** ショップ名に応じたバッジ色クラス */
     function getShopBadgeClasses(shopName) {
       const s = (shopName || '').toLowerCase();
-      if (s.includes('amazon') || s.includes('アマゾン')) {
-        return 'bg-amber-50 text-amber-800 border-amber-200';
-      }
-      if (s.includes('楽天') || s.includes('rakuten')) {
-        return 'bg-rose-50 text-rose-700 border-rose-200';
-      }
-      if (s.includes('yahoo') || s.includes('ヤフー')) {
-        return 'bg-red-50 text-red-700 border-red-200';
-      }
-      if (s.includes('ヨドバシ') || s.includes('yodobashi')) {
-        return 'bg-slate-100 text-slate-800 border-slate-300';
-      }
-      if (s.includes('価格.com') || s.includes('kakaku')) {
-        return 'bg-sky-50 text-sky-700 border-sky-200';
-      }
+      if (s.includes('amazon') || s.includes('アマゾン')) return 'bg-amber-50 text-amber-800 border-amber-200';
+      if (s.includes('楽天') || s.includes('rakuten')) return 'bg-rose-50 text-rose-700 border-rose-200';
+      if (s.includes('yahoo') || s.includes('ヤフー')) return 'bg-red-50 text-red-700 border-red-200';
+      if (s.includes('ヨドバシ') || s.includes('yodobashi')) return 'bg-slate-100 text-slate-800 border-slate-300';
+      if (s.includes('価格.com') || s.includes('kakaku')) return 'bg-sky-50 text-sky-700 border-sky-200';
       return 'bg-indigo-50 text-indigo-700 border-indigo-200';
     }
 
-    /** アイテムの現在有効な最安値（手動設定があれば手動優先、なければ自動調査値） */
+    /** 有効単価（手動優先、なければ自動最安値） */
     function getEffectiveUnitPrice(item) {
       if (typeof item.manualPrice === 'number' && Number.isFinite(item.manualPrice) && item.manualPrice >= 0) {
         return item.manualPrice;
@@ -481,9 +671,63 @@
       return null;
     }
 
-    /** デスクトップ幅判定 */
     function isDesktopView() {
       return window.innerWidth >= 1024;
+    }
+
+    /** HTTPステータスやエラー詳細から日本語の分かりやすい原因メッセージを生成 */
+    function classifyApiError(attempts) {
+      if (!attempts || attempts.length === 0) {
+        return {
+          summary: '通信エラーが発生しました',
+          hint: 'ネットワーク接続を確認するか、「API設定」から接続テストを実行してください。',
+          needsKeyConfig: false,
+        };
+      }
+
+      const codes = attempts.map(a => a.status).filter(Boolean);
+      const allMsg = attempts.map(a => (a.error || '').toLowerCase()).join(' | ');
+
+      if (codes.includes(401) || codes.includes(403) || allMsg.includes('api key') || allMsg.includes('api_key') || allMsg.includes('unregistered callers') || allMsg.includes('permission')) {
+        return {
+          summary: 'APIキー未設定または無効（HTTP 400/403）',
+          hint: 'ローカルHTMLや通常ブラウザで開いている場合、無料のGemini APIキー設定が必要です。「API設定」からキーを保存してください。',
+          needsKeyConfig: true,
+        };
+      }
+      if (codes.includes(429) || allMsg.includes('quota') || allMsg.includes('rate limit') || allMsg.includes('resource_exhausted')) {
+        return {
+          summary: 'APIの利用上限・レート制限（HTTP 429）',
+          hint: '短時間のリクエスト上限に達しました。数十秒待ってから「再リサーチ」をお試しください。',
+          needsKeyConfig: false,
+        };
+      }
+      if (codes.every(c => c === 404)) {
+        return {
+          summary: '利用可能なモデルが見つかりませんでした（HTTP 404）',
+          hint: '設定したAPIキーまたは実行環境で指定モデルが利用できません。「API設定」の接続テストで詳細を確認してください。',
+          needsKeyConfig: true,
+        };
+      }
+      if (codes.includes(400)) {
+        return {
+          summary: 'リクエストエラーまたはAPIキー不備（HTTP 400）',
+          hint: 'APIキーが未設定、または形式が正しくない可能性があります。「API設定」でキーと接続テストを確認してください。',
+          needsKeyConfig: true,
+        };
+      }
+      if (allMsg.includes('failed to fetch') || allMsg.includes('network') || allMsg.includes('cors')) {
+        return {
+          summary: 'ネットワークまたは通信ブロックエラー',
+          hint: 'インターネット接続、またはブラウザの広告ブロッカー・プロキシ設定をご確認ください。',
+          needsKeyConfig: false,
+        };
+      }
+      return {
+        summary: `自動リサーチに失敗しました（${codes.length ? 'HTTP ' + codes[0] : '応答解析エラー'}）`,
+        hint: '「再リサーチ」を試すか、「API設定」の接続テストで詳細なエラー原因を確認できます。',
+        needsKeyConfig: !getActiveApiKey(),
+      };
     }
 
     // =========================================================
@@ -494,21 +738,22 @@
         localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(state.items));
         localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
         localStorage.setItem(STORAGE_KEYS.SORT, state.sortBy);
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
       } catch (e) {
-        // ストレージ容量超過等の例外を安全に吸収
+        // ストレージ容量超過等を安全に吸収
       }
     }
 
     function loadState() {
       try {
-        const rawItems = localStorage.getItem(STORAGE_KEYS.ITEMS);
-        const rawHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        const rawItems = localStorage.getItem(STORAGE_KEYS.ITEMS) || localStorage.getItem(STORAGE_KEYS.LEGACY_ITEMS);
+        const rawHistory = localStorage.getItem(STORAGE_KEYS.HISTORY) || localStorage.getItem(STORAGE_KEYS.LEGACY_HISTORY);
         const rawSort = localStorage.getItem(STORAGE_KEYS.SORT);
+        const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
 
         if (rawItems) {
           const parsed = JSON.parse(rawItems);
           if (Array.isArray(parsed)) {
-            // リロード時に調査中のまま残っていたアイテムを適切に復元
             state.items = parsed.map(item => ({
               ...item,
               status: item.status === 'loading' ? (item.candidates?.length ? 'done' : 'idle') : item.status,
@@ -522,6 +767,13 @@
         if (rawSort && ['newest', 'price-asc', 'price-desc', 'name-asc'].includes(rawSort)) {
           state.sortBy = rawSort;
         }
+        if (rawSettings) {
+          const parsedS = JSON.parse(rawSettings);
+          if (parsedS && typeof parsedS === 'object') {
+            state.settings.userApiKey = typeof parsedS.userApiKey === 'string' ? parsedS.userApiKey : '';
+            state.settings.enableGrounding = typeof parsedS.enableGrounding === 'boolean' ? parsedS.enableGrounding : true;
+          }
+        }
       } catch (e) {
         state.items = [];
         state.history = [];
@@ -529,62 +781,175 @@
     }
 
     // =========================================================
-    // 4. Gemini API 最安値自動リサーチ機能
+    // 4. Gemini API 堅牢フォールバック＆最安値自動リサーチ
     // =========================================================
 
     /**
-     * 指数バックオフ付き fetch (リトライ時はコンソールにエラー出力しない)
+     * フォールバック実行計画（指定順序を厳守）
+     * ① gemini-2.5-flash-preview-09-2025 + google_search (JSONモード指定なし)
+     * ② gemini-2.5-flash + google_search (JSONモード指定なし)
+     * ③ gemini-2.5-flash-preview-09-2025 (ツールなし + responseMimeType: application/json)
+     * ④ gemini-2.5-flash (ツールなし + responseMimeType: application/json)
+     * ⑤ gemini-3-flash-preview (環境差異用の予備フォールバック)
      */
-    async function fetchGeminiWithRetry(payload, maxRetries = 3) {
+    function getResearchPlans(enableGrounding) {
+      const plans = [];
+      if (enableGrounding) {
+        plans.push({
+          model: 'gemini-2.5-flash-preview-09-2025',
+          useSearch: true,
+          label: 'gemini-2.5-flash-preview-09-2025 (Web検索)',
+        });
+        plans.push({
+          model: 'gemini-2.5-flash',
+          useSearch: true,
+          label: 'gemini-2.5-flash (Web検索)',
+        });
+      }
+      plans.push({
+        model: 'gemini-2.5-flash-preview-09-2025',
+        useSearch: false,
+        label: 'gemini-2.5-flash-preview-09-2025 (相場推定JSON)',
+      });
+      plans.push({
+        model: 'gemini-2.5-flash',
+        useSearch: false,
+        label: 'gemini-2.5-flash (相場推定JSON)',
+      });
+      // プレビュー環境で2.5系が未対応の場合の予備フォールバック
+      plans.push({
+        model: 'gemini-3-flash-preview',
+        useSearch: false,
+        label: 'gemini-3-flash-preview (予備JSON)',
+      });
+      return plans;
+    }
+
+    /**
+     * 単一のモデル・モードで Gemini API を呼び出す（429/5xxのみ指数バックオフリトライ）
+     */
+    async function callGeminiSingleAttempt(model, payload, maxRetries = 1) {
+      const activeKey = getActiveApiKey();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(activeKey)}`;
+
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const startedAt = performance.now();
         try {
-          const res = await fetch(GEMINI_ENDPOINT, {
+          const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
           });
+          const elapsedMs = Math.round(performance.now() - startedAt);
+          const data = await res.json().catch(() => null);
+
           if (res.ok) {
-            return await res.json();
+            return { ok: true, status: res.status, data, elapsedMs };
           }
-          // 429 / 5xx のみリトライ、400系は即時失敗としてフォールバックへ回す
-          if (res.status >= 400 && res.status < 500 && res.status !== 429) {
-            throw new Error(`HTTP_${res.status}`);
-          }
-          if (attempt === maxRetries) {
-            throw new Error(`HTTP_${res.status}`);
+
+          const errMsg = data?.error?.message || `HTTP ${res.status}`;
+          // 429 または 5xx のみリトライ。400/401/403/404は即座に次のフォールバックへ進む
+          const retryable = res.status === 429 || res.status >= 500;
+          if (!retryable || attempt === maxRetries) {
+            return { ok: false, status: res.status, error: errMsg, elapsedMs };
           }
         } catch (err) {
-          if (attempt === maxRetries || (err.message && err.message.startsWith('HTTP_4'))) {
-            throw err;
+          const elapsedMs = Math.round(performance.now() - startedAt);
+          if (attempt === maxRetries) {
+            return { ok: false, status: 0, error: err?.message || 'Failed to fetch', elapsedMs };
           }
         }
-        await new Promise(resolve => setTimeout(resolve, delay));
+        await new Promise(r => setTimeout(r, delay));
         delay *= 2;
       }
-      throw new Error('RETRY_EXHAUSTED');
+      return { ok: false, status: 0, error: 'Retry exhausted', elapsedMs: 0 };
     }
 
-    /** テキストからJSONオブジェクトを安全に抽出・パースする */
+    /** テキストからJSONオブジェクトを堅牢に抽出・パース */
     function extractJsonFromText(text) {
       if (!text || typeof text !== 'string') return null;
       let cleaned = text.trim();
-      // ```json ... ``` のコードフェンスを除去
+
+      // コードフェンス除去
       const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
       if (fenceMatch && fenceMatch[1]) {
         cleaned = fenceMatch[1].trim();
       }
-      // 先頭の { から末尾の } までを抽出
+
+      // 最初の { から最後の } を切り出し
       const firstBrace = cleaned.indexOf('{');
       const lastBrace = cleaned.lastIndexOf('}');
       if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
         cleaned = cleaned.slice(firstBrace, lastBrace + 1);
       }
+
       try {
         return JSON.parse(cleaned);
       } catch (e) {
-        return null;
+        // 末尾カンマ等の軽微な構文ゆらぎを補正して再試行
+        try {
+          const relaxed = cleaned.replace(/,\s*([}\]])/g, '$1');
+          return JSON.parse(relaxed);
+        } catch (e2) {
+          return null;
+        }
       }
+    }
+
+    /** groundingMetadata から実URLリストを抽出 */
+    function extractGroundingSources(candidate) {
+      const meta = candidate?.groundingMetadata;
+      if (!meta) return [];
+      const chunks = Array.isArray(meta.groundingChunks) ? meta.groundingChunks : [];
+      const attrs = Array.isArray(meta.groundingAttributions) ? meta.groundingAttributions : [];
+      const raw = [
+        ...chunks.map(ch => ({ uri: ch?.web?.uri, title: ch?.web?.title })),
+        ...attrs.map(at => ({ uri: at?.web?.uri, title: at?.web?.title })),
+      ];
+
+      const seen = new Set();
+      return raw.filter(s => {
+        if (!isSafeHttpUrl(s.uri) || seen.has(s.uri)) return false;
+        seen.add(s.uri);
+        return true;
+      }).map(s => ({
+        uri: s.uri,
+        title: (s.title || s.uri).trim(),
+      }));
+    }
+
+    /** ショップ名・商品名にマッチする実URLを groundingSources から探す */
+    function matchDirectUrlFromSources(shopName, title, sources) {
+      if (!sources || sources.length === 0) return '';
+      const shopLower = (shopName || '').toLowerCase();
+
+      // ドメイン・タイトルのヒント対応表
+      const shopKeywords = [];
+      if (shopLower.includes('amazon') || shopLower.includes('アマゾン')) shopKeywords.push('amazon.co.jp', 'amazon');
+      if (shopLower.includes('楽天') || shopLower.includes('rakuten')) shopKeywords.push('rakuten.co.jp', '楽天');
+      if (shopLower.includes('yahoo') || shopLower.includes('ヤフー')) shopKeywords.push('shopping.yahoo', 'yahoo.co.jp', 'ヤフー');
+      if (shopLower.includes('ヨドバシ') || shopLower.includes('yodobashi')) shopKeywords.push('yodobashi.com', 'ヨドバシ');
+      if (shopLower.includes('価格.com') || shopLower.includes('kakaku')) shopKeywords.push('kakaku.com', '価格.com');
+      if (shopLower.includes('ビック') || shopLower.includes('bic')) shopKeywords.push('biccamera.com', 'ビック');
+      if (shopLower.includes('ロハコ') || shopLower.includes('lohaco')) shopKeywords.push('lohaco', 'ロハコ');
+      if (shopLower.includes('モノタロウ') || shopLower.includes('monotaro')) shopKeywords.push('monotaro', 'モノタロウ');
+
+      if (shopKeywords.length > 0) {
+        const hit = sources.find(s => {
+          const combined = `${s.uri} ${s.title}`.toLowerCase();
+          return shopKeywords.some(kw => combined.includes(kw));
+        });
+        if (hit) return hit.uri;
+      }
+
+      // ショップ名そのもので一致する参照元があれば採用
+      if (shopLower.length >= 2) {
+        const directHit = sources.find(s => `${s.uri} ${s.title}`.toLowerCase().includes(shopLower));
+        if (directHit) return directHit.uri;
+      }
+
+      return '';
     }
 
     /** AI応答を正規化して候補リスト（最安値順）へ整形 */
@@ -601,6 +966,12 @@
           const title = String(c.title || fallbackQuery).trim();
           const shop = String(c.shop || 'Amazon').trim();
           const searchQuery = String(c.searchQuery || title).trim();
+
+          // AIが返したURLまたは groundingChunks から一致する実URLを取得
+          const candidateUrl = isSafeHttpUrl(c.url)
+            ? c.url
+            : matchDirectUrlFromSources(shop, title, groundingSources);
+
           return {
             title,
             shop,
@@ -608,37 +979,35 @@
             shippingNote: String(c.shippingNote || '送料・ポイント条件はショップで確認').trim(),
             description: String(c.description || '定番の人気商品です。詳細・最新在庫はリンク先でご確認ください。').trim(),
             searchQuery,
+            directUrl: candidateUrl,
           };
         })
         .filter(Boolean)
         .sort((a, b) => a.price - b.price)
         .slice(0, 5);
 
-      if (cleaned.length === 0) {
-        return null;
-      }
+      if (cleaned.length === 0) return null;
 
       return {
         lowestPrice: cleaned[0].price,
         lowestShop: cleaned[0].shop,
         candidates: cleaned,
         researchNote: String(rawData?.researchNote || '').trim(),
-        sources: groundingSources.slice(0, 4),
+        sources: groundingSources.slice(0, 6),
       };
     }
 
     /**
-     * 商品の最安値と候補3〜5件をGemini APIで調査する
-     * 1) Google検索グラウンディング付きで最新の日本の実勢価格を調査
-     * 2) 失敗時は responseSchema による構造化JSON推定に自動フォールバック
+     * 商品の最安値と候補3〜5件を段階的フォールバックでリサーチする
      */
     async function researchItemPrice(itemId) {
       const target = state.items.find(i => i.id === itemId);
       if (!target) return;
 
-      // リサーチ開始状態に更新
       target.status = 'loading';
-      target.errorMessage = '';
+      target.errorSummary = '';
+      target.errorHint = '';
+      target.errorLog = [];
       state.activeFetches.add(itemId);
       saveState();
       renderAll();
@@ -647,12 +1016,12 @@
 
       const systemPrompt = [
         'あなたは日本のECサイト価格リサーチの専門家です。',
-        'ユーザーが購入したい商品について、日本の主要ECサイト（Amazon.co.jp、楽天市場、Yahoo!ショッピング、ヨドバシ.com、価格.com 等）における現在の実勢価格・最安値を調査し、有力な商品候補を3〜5件、価格が安い順に提案してください。',
-        '価格は必ず日本円（税込の整数）で回答してください。',
-        '出力は必ず有効なJSONオブジェクトのみとし、余計な前置きや説明文は含めないでください。'
+        'ユーザーが購入したい商品について、日本の主要ECサイト（Amazon、楽天市場、Yahoo!ショッピング、ヨドバシ.com、価格.com 等）での実勢価格・最安値を調べ、有力な商品候補を3〜5件、価格が安い順に提案してください。',
+        '価格は必ず日本円（税込の整数）にしてください。',
+        '重要：返答は純粋なJSONオブジェクトのみとし、前置き・解説・Markdown記法は一切出力しないでください。'
       ].join('\n');
 
-      const userPrompt = `以下の商品の日本国内における最安値と具体的な購入候補（3〜5件、安い順）を調べて、指定のJSON形式で返してください。
+      const userPrompt = `以下の商品の日本国内における最安値と具体的な購入候補（3〜5件、価格の安い順）を調べて、指定のJSON形式のみで出力してください。
 
 対象商品: ${queryWithMemo}
 
@@ -665,59 +1034,30 @@ JSONフォーマット:
       "shop": "ショップ名（例: Amazon、楽天市場、Yahoo!ショッピング、ヨドバシ.com、価格.com）",
       "price": 1280,
       "shippingNote": "送料無料 / プライム対応 / ポイント還元あり 等の短い補足",
-      "description": "商品の特徴やおすすめポイント（60〜90文字程度）",
+      "description": "商品の特徴やおすすめポイント（50〜85文字程度）",
       "searchQuery": "ECサイトで確実にこの候補を検索できる具体的なキーワード（商品名＋型番や容量）"
     }
   ]
 }`;
 
-      let parsedResult = null;
-      let usedGrounding = false;
-      let groundingSources = [];
+      const plans = getResearchPlans(state.settings.enableGrounding);
+      const attemptLog = [];
+      let finalResult = null;
+      let usedMode = 'estimate'; // 'web' | 'estimate'
+      let usedModelLabel = '';
 
-      // --- ステップ1: Google検索グラウンディングで最新実勢価格を調査 ---
-      try {
-        const groundedPayload = {
-          contents: [{ parts: [{ text: userPrompt }] }],
-          tools: [{ google_search: {} }],
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-        };
-
-        const resJson = await fetchGeminiWithRetry(groundedPayload, 2);
-        const candidate = resJson?.candidates?.[0];
-        const text = candidate?.content?.parts?.map(p => p.text || '').join('\n') || '';
-
-        // グラウンディング参照ソースの抽出
-        const meta = candidate?.groundingMetadata;
-        if (meta) {
-          const chunks = meta.groundingChunks || [];
-          const attrs = meta.groundingAttributions || [];
-          const rawSources = [
-            ...chunks.map(ch => ({ uri: ch.web?.uri, title: ch.web?.title })),
-            ...attrs.map(at => ({ uri: at.web?.uri, title: at.web?.title })),
-          ];
-          const seen = new Set();
-          groundingSources = rawSources.filter(s => {
-            if (!s.uri || !s.title || seen.has(s.uri)) return false;
-            seen.add(s.uri);
-            return true;
-          });
-        }
-
-        const extracted = extractJsonFromText(text);
-        const normalized = normalizeResearchData(extracted, target.name, groundingSources);
-        if (normalized) {
-          parsedResult = normalized;
-          usedGrounding = true;
-        }
-      } catch (e) {
-        // グラウンディング利用不可・タイムアウト時は次のステップへフォールバック
-      }
-
-      // --- ステップ2: 構造化JSONスキーマによる高精度フォールバック ---
-      if (!parsedResult) {
-        try {
-          const structuredPayload = {
+      for (const plan of plans) {
+        let payload;
+        if (plan.useSearch) {
+          // 重要：google_search 使用時は responseMimeType を絶対に指定しない（HTTP 400回避）
+          payload = {
+            contents: [{ parts: [{ text: userPrompt }] }],
+            tools: [{ google_search: {} }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+          };
+        } else {
+          // ツールなしJSONモード（構造化スキーマで確実にJSON取得）
+          payload = {
             contents: [{ parts: [{ text: userPrompt }] }],
             systemInstruction: { parts: [{ text: systemPrompt }] },
             generationConfig: {
@@ -746,51 +1086,201 @@ JSONフォーマット:
               },
             },
           };
+        }
 
-          const resJson = await fetchGeminiWithRetry(structuredPayload, 2);
-          const text = resJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const extracted = extractJsonFromText(text);
-          const normalized = normalizeResearchData(extracted, target.name, []);
-          if (normalized) {
-            parsedResult = normalized;
-          }
-        } catch (e) {
-          // 通信不能時はエラーハンドリングへ
+        const res = await callGeminiSingleAttempt(plan.model, payload, 1);
+
+        if (!res.ok) {
+          attemptLog.push({
+            label: plan.label,
+            status: res.status,
+            error: res.error,
+            elapsedMs: res.elapsedMs,
+          });
+          // APIキー認証エラー（401/403）やキー未設定の400は他モデルでも失敗する可能性が高いが、念のため後続確認
+          continue;
+        }
+
+        const candidate = res.data?.candidates?.[0];
+        const text = candidate?.content?.parts?.map(p => p.text || '').join('\n') || '';
+        const sources = plan.useSearch ? extractGroundingSources(candidate) : [];
+        const parsedJson = extractJsonFromText(text);
+        const normalized = normalizeResearchData(parsedJson, target.name, sources);
+
+        if (normalized) {
+          finalResult = normalized;
+          usedMode = plan.useSearch ? 'web' : 'estimate';
+          usedModelLabel = plan.label;
+          attemptLog.push({
+            label: plan.label,
+            status: res.status,
+            ok: true,
+            elapsedMs: res.elapsedMs,
+          });
+          break;
+        } else {
+          attemptLog.push({
+            label: plan.label,
+            status: res.status,
+            error: 'JSON形式の抽出に失敗（次のモードへフォールバック）',
+            elapsedMs: res.elapsedMs,
+          });
         }
       }
 
       // 結果反映（リサーチ中にアイテムが削除・購入済みになっていないか確認）
       state.activeFetches.delete(itemId);
       const currentTarget = state.items.find(i => i.id === itemId);
-      if (!currentTarget) {
-        renderAll();
-        return;
-      }
 
-      if (parsedResult) {
-        currentTarget.status = 'done';
-        currentTarget.lowestPrice = parsedResult.lowestPrice;
-        currentTarget.lowestShop = parsedResult.lowestShop;
-        currentTarget.candidates = parsedResult.candidates;
-        currentTarget.researchNote = parsedResult.researchNote;
-        currentTarget.sources = parsedResult.sources;
-        currentTarget.usedGrounding = usedGrounding;
-        currentTarget.updatedAt = Date.now();
-        currentTarget.errorMessage = '';
+      if (finalResult) {
+        state.apiStatus = {
+          state: 'ok',
+          label: usedMode === 'web' ? '接続正常（Web検索）' : '接続正常（相場推定）',
+          detail: `使用モデル: ${usedModelLabel}`,
+          lastModel: usedModelLabel,
+        };
+        hideApiAlertBanner();
+
+        if (currentTarget) {
+          currentTarget.status = 'done';
+          currentTarget.lowestPrice = finalResult.lowestPrice;
+          currentTarget.lowestShop = finalResult.lowestShop;
+          currentTarget.candidates = finalResult.candidates;
+          currentTarget.researchNote = finalResult.researchNote;
+          currentTarget.sources = finalResult.sources;
+          currentTarget.researchMode = usedMode; // 'web' | 'estimate'
+          currentTarget.usedModel = usedModelLabel;
+          currentTarget.updatedAt = Date.now();
+          currentTarget.errorSummary = '';
+          currentTarget.errorHint = '';
+          currentTarget.errorLog = [];
+        }
       } else {
-        currentTarget.status = 'error';
-        currentTarget.errorMessage = '自動リサーチに接続できませんでした。下のEC検索リンクから直接確認するか、価格を手動入力できます。';
+        const diagnosed = classifyApiError(attemptLog);
+        state.apiStatus = {
+          state: 'error',
+          label: diagnosed.summary,
+          detail: diagnosed.hint,
+          lastModel: '',
+        };
+        if (diagnosed.needsKeyConfig) {
+          showApiAlertBanner(diagnosed.summary, diagnosed.hint);
+        }
+
+        if (currentTarget) {
+          currentTarget.status = 'error';
+          currentTarget.errorSummary = diagnosed.summary;
+          currentTarget.errorHint = diagnosed.hint;
+          currentTarget.errorLog = attemptLog;
+        }
       }
 
       saveState();
       renderAll();
     }
 
+    /**
+     * 設定モーダル内の「接続テストを実行」ハンドラ
+     * 各モデル・モードの成否・HTTPステータス・応答時間をその場で診断表示する
+     */
+    async function runConnectionTest() {
+      // フォームに入力中の値をテスト前に反映（未保存のままテストしても動くように）
+      const typedKey = dom.apiKeyInput.value.trim();
+      state.settings.userApiKey = typedKey;
+      state.settings.enableGrounding = dom.groundingToggle.checked;
+      saveState();
+
+      dom.runConnectionTestBtn.disabled = true;
+      dom.testBtnText.textContent = '診断中...';
+      dom.connectionTestResults.classList.remove('hidden');
+      dom.connectionTestResults.innerHTML = `<div class="text-slate-300">診断を開始しています（使用キー: ${typedKey ? 'ユーザー設定キー' : 'Canvas環境キー/未設定'}）...</div>`;
+
+      const plans = getResearchPlans(state.settings.enableGrounding);
+      const testLogs = [];
+      let anySuccess = false;
+      let firstSuccessPlan = null;
+
+      for (let idx = 0; idx < plans.length; idx++) {
+        const plan = plans[idx];
+        const testPayload = plan.useSearch
+          ? {
+              contents: [{ parts: [{ text: '「{"ok":true}」というJSONのみを返してください。' }] }],
+              tools: [{ google_search: {} }],
+            }
+          : {
+              contents: [{ parts: [{ text: '{"ok":true} をJSONで返してください。' }] }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+              },
+            };
+
+        const res = await callGeminiSingleAttempt(plan.model, testPayload, 0);
+        const entry = {
+          step: idx + 1,
+          label: plan.label,
+          ok: res.ok,
+          status: res.status,
+          error: res.error || '',
+          elapsedMs: res.elapsedMs,
+        };
+        testLogs.push(entry);
+
+        if (res.ok && !anySuccess) {
+          anySuccess = true;
+          firstSuccessPlan = plan;
+        }
+
+        // 途中経過をリアルタイム描画
+        renderConnectionTestLogs(testLogs, idx < plans.length - 1);
+      }
+
+      renderConnectionTestLogs(testLogs, false);
+
+      if (anySuccess) {
+        state.apiStatus = {
+          state: 'ok',
+          label: firstSuccessPlan.useSearch ? '接続OK（Web検索利用可）' : '接続OK（相場推定利用可）',
+          detail: `優先利用モデル: ${firstSuccessPlan.label}`,
+          lastModel: firstSuccessPlan.label,
+        };
+        hideApiAlertBanner();
+        showSimpleToast('接続テストに成功しました！自動リサーチが利用できます');
+      } else {
+        const diagnosed = classifyApiError(testLogs);
+        state.apiStatus = {
+          state: 'error',
+          label: diagnosed.summary,
+          detail: diagnosed.hint,
+          lastModel: '',
+        };
+      }
+
+      updateApiStatusIndicators();
+      dom.runConnectionTestBtn.disabled = false;
+      dom.testBtnText.textContent = '接続テストを実行';
+    }
+
+    function renderConnectionTestLogs(logs, isRunning) {
+      dom.connectionTestResults.innerHTML = logs.map(l => `
+        <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-slate-800 last:border-b-0 last:pb-0">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${l.ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                ${l.ok ? '成功' : '失敗'}
+              </span>
+              <span class="text-slate-200 font-semibold break-all">${escapeHtml(l.label)}</span>
+            </div>
+            ${!l.ok ? `<div class="text-[11px] text-rose-300/90 mt-1 break-all">HTTP ${l.status || 'ERR'}: ${escapeHtml(l.error)}</div>` : ''}
+          </div>
+          <span class="text-[10px] text-slate-400 shrink-0">${l.elapsedMs}ms</span>
+        </div>
+      `).join('') + (isRunning ? `<div class="text-indigo-300 animate-pulse pt-1">次のフォールバック候補を確認中...</div>` : '');
+    }
+
     // =========================================================
-    // 5. アイテム操作ロジック（追加・購入完了・Undo・復元・編集）
+    // 5. アイテム操作ロジック
     // =========================================================
 
-    /** 新規アイテム登録＆自動リサーチ開始 */
     function addItem(name, qty = 1, memo = '') {
       const trimmedName = (name || '').trim();
       if (!trimmedName) return;
@@ -803,15 +1293,18 @@ JSONフォーマット:
         memo: (memo || '').trim(),
         createdAt: Date.now(),
         updatedAt: null,
-        status: 'loading', // loading | done | error | idle
+        status: 'loading',
         lowestPrice: null,
         lowestShop: '',
         manualPrice: null,
         candidates: [],
         researchNote: '',
         sources: [],
-        usedGrounding: false,
-        errorMessage: '',
+        researchMode: '', // 'web' | 'estimate'
+        usedModel: '',
+        errorSummary: '',
+        errorHint: '',
+        errorLog: [],
       };
 
       state.items.unshift(newItem);
@@ -821,16 +1314,13 @@ JSONフォーマット:
       saveState();
       renderAll();
 
-      // 非同期で自動最安値リサーチを実行
       researchItemPrice(newItem.id);
     }
 
-    /** 購入済みにする（アニメーション付きでリストから消し、Undoトースト表示） */
     function markAsPurchased(itemId) {
       const idx = state.items.findIndex(i => i.id === itemId);
       if (idx === -1) return;
 
-      const item = state.items[idx];
       const cardEl = document.querySelector(`[data-item-card="${itemId}"]`);
 
       const finalizePurchase = () => {
@@ -843,7 +1333,6 @@ JSONフォーマット:
         };
         state.history.unshift(purchasedRecord);
 
-        // 選択中だった場合の処理
         if (state.selectedId === itemId) {
           state.selectedId = isDesktopView() && state.items.length > 0 ? state.items[0].id : null;
           closeMobileDetail();
@@ -857,16 +1346,14 @@ JSONフォーマット:
         showUndoToast(purchasedRecord, currentIdx);
       };
 
-      // アニメーション再生後にリストから削除
       if (cardEl) {
         cardEl.classList.add('animate-fadeOutSlide', 'pointer-events-none');
-        setTimeout(finalizePurchase, 360);
+        setTimeout(finalizePurchase, 340);
       } else {
         finalizePurchase();
       }
     }
 
-    /** 購入完了を元に戻す（Undo） */
     function undoPurchase(itemId, originalIndex) {
       const hIdx = state.history.findIndex(h => h.id === itemId);
       if (hIdx === -1) return;
@@ -880,7 +1367,6 @@ JSONフォーマット:
       showSimpleToast(`「${restored.name}」を買い物リストに戻しました`);
     }
 
-    /** リストから直接削除（購入履歴には入れない） */
     function removeItemPermanently(itemId) {
       const idx = state.items.findIndex(i => i.id === itemId);
       if (idx === -1) return;
@@ -894,7 +1380,6 @@ JSONフォーマット:
       showSimpleToast(`「${removed.name}」をリストから削除しました`);
     }
 
-    /** 個数の増減 */
     function updateItemQty(itemId, delta) {
       const item = state.items.find(i => i.id === itemId);
       if (!item) return;
@@ -903,7 +1388,6 @@ JSONフォーマット:
       renderAll();
     }
 
-    /** 手動価格・メモの保存 */
     function saveManualEdit(itemId, manualPriceStr, memoStr) {
       const item = state.items.find(i => i.id === itemId);
       if (!item) return;
@@ -923,7 +1407,6 @@ JSONフォーマット:
       showSimpleToast('価格・メモを更新しました');
     }
 
-    /** 履歴から買い物リストへ戻す */
     function restoreFromHistory(itemId) {
       const idx = state.history.findIndex(h => h.id === itemId);
       if (idx === -1) return;
@@ -936,7 +1419,6 @@ JSONフォーマット:
       showSimpleToast(`「${item.name}」をリストに戻しました`);
     }
 
-    /** 履歴から1件完全削除 */
     function deleteFromHistory(itemId) {
       const idx = state.history.findIndex(h => h.id === itemId);
       if (idx === -1) return;
@@ -946,7 +1428,6 @@ JSONフォーマット:
       renderHistoryModal();
     }
 
-    /** 履歴をすべて削除 */
     function clearAllHistory() {
       state.history = [];
       saveState();
@@ -957,7 +1438,7 @@ JSONフォーマット:
     }
 
     // =========================================================
-    // 6. ソート・集計
+    // 6. ソート
     // =========================================================
     function getSortedItems() {
       const copy = [...state.items];
@@ -992,14 +1473,49 @@ JSONフォーマット:
     // 7. UIレンダリング関数
     // =========================================================
 
-    /** 全体を再描画 */
     function renderAll() {
+      updateApiStatusIndicators();
       renderHeaderStats();
       renderShoppingList();
       renderDetailPanels();
     }
 
-    /** クイック入力チップを描画（初回のみ） */
+    function showApiAlertBanner(title, desc) {
+      dom.apiAlertTitle.textContent = title;
+      dom.apiAlertDesc.textContent = desc;
+      dom.apiAlertBanner.classList.remove('hidden');
+    }
+
+    function hideApiAlertBanner() {
+      dom.apiAlertBanner.classList.add('hidden');
+    }
+
+    function updateApiStatusIndicators() {
+      const hasUserKey = Boolean((state.settings.userApiKey || '').trim());
+      let dotColor = 'bg-slate-400';
+      let labelText = hasUserKey ? 'ユーザーAPIキー設定済み（未テスト）' : '自動接続モード（未テスト）';
+      let subText = state.settings.enableGrounding
+        ? 'Web検索グラウンディング ON（失敗時は相場推定へ自動切替）'
+        : 'Web検索グラウンディング OFF（相場推定モード）';
+
+      if (state.apiStatus.state === 'ok') {
+        dotColor = 'bg-emerald-500';
+        labelText = state.apiStatus.label;
+        subText = state.apiStatus.detail;
+      } else if (state.apiStatus.state === 'error') {
+        dotColor = 'bg-rose-500';
+        labelText = state.apiStatus.label;
+        subText = state.apiStatus.detail;
+      } else if (hasUserKey) {
+        dotColor = 'bg-indigo-500';
+      }
+
+      dom.apiStatusDot.className = `w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white ${dotColor}`;
+      dom.settingsModalDot.className = `w-3 h-3 rounded-full shrink-0 ${dotColor}`;
+      dom.settingsStatusLabel.textContent = labelText;
+      dom.settingsStatusSub.textContent = subText;
+    }
+
     function renderQuickChips() {
       dom.quickChips.innerHTML = QUICK_SUGGESTIONS.map((s, idx) => `
         <button type="button" data-quick-idx="${idx}"
@@ -1009,7 +1525,6 @@ JSONフォーマット:
       `).join('');
     }
 
-    /** ヘッダーの合計金額・件数・バッジを更新 */
     function renderHeaderStats() {
       let totalEstimated = 0;
       let totalUnits = 0;
@@ -1027,11 +1542,9 @@ JSONフォーマット:
       dom.headerItemCount.textContent = `${state.items.length}品` + (totalUnits !== state.items.length ? `(${totalUnits}個)` : '');
       dom.listActiveBadge.textContent = state.items.length;
 
-      // リサーチ中インジケーター
       const isAnyLoading = state.items.some(i => i.status === 'loading');
       dom.researchingIndicator.classList.toggle('hidden', !isAnyLoading);
 
-      // 購入履歴バッジ
       if (state.history.length > 0) {
         dom.historyCountBadge.textContent = state.history.length > 99 ? '99+' : state.history.length;
         dom.historyCountBadge.classList.remove('hidden');
@@ -1040,7 +1553,17 @@ JSONフォーマット:
       }
     }
 
-    /** 買い物リスト本体を描画 */
+    /** 取得モードバッジ（Web検索 / 相場推定） */
+    function buildModeBadgeHtml(mode) {
+      if (mode === 'web') {
+        return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.5 rounded-md">🌐 Web検索</span>`;
+      }
+      if (mode === 'estimate') {
+        return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200/80 px-1.5 py-0.5 rounded-md">📊 相場推定</span>`;
+      }
+      return '';
+    }
+
     function renderShoppingList() {
       const sorted = getSortedItems();
       dom.sortSelect.value = state.sortBy;
@@ -1060,7 +1583,6 @@ JSONフォーマット:
         const isManual = typeof item.manualPrice === 'number' && Number.isFinite(item.manualPrice);
         const candidateCount = item.candidates ? item.candidates.length : 0;
 
-        // ステータス表示部分のHTML生成
         let statusHtml = '';
         let priceBlockHtml = '';
 
@@ -1089,8 +1611,8 @@ JSONフォーマット:
               <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold ${shopBadgeClass}">
                 ${escapeHtml(shopLabel)}
               </span>
+              ${buildModeBadgeHtml(item.researchMode)}
               ${candidateCount > 0 ? `<span class="text-[11px] text-slate-500 font-medium">候補 ${candidateCount}件</span>` : ''}
-              ${item.usedGrounding ? `<span class="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">最新相場</span>` : ''}
             </div>
           `;
           priceBlockHtml = `
@@ -1102,16 +1624,16 @@ JSONフォーマット:
           `;
         } else if (item.status === 'error') {
           statusHtml = `
-            <div class="flex items-center gap-1.5 text-xs text-amber-700 mt-1.5">
+            <div class="flex items-center gap-1.5 text-xs text-rose-700 font-medium mt-1.5">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
               </svg>
-              <span>自動取得失敗・タップしてEC検索/手動入力</span>
+              <span class="truncate">${escapeHtml(item.errorSummary || '自動取得失敗・タップして詳細確認')}</span>
             </div>
           `;
           priceBlockHtml = `
             <div class="text-right shrink-0">
-              <span class="inline-block px-2 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold">未取得</span>
+              <span class="inline-block px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">未取得</span>
             </div>
           `;
         } else {
@@ -1157,7 +1679,6 @@ JSONフォーマット:
       }).join('');
     }
 
-    /** 詳細パネルのHTMLを生成（デスクトップ・モバイル共通） */
     function buildDetailHtml(item, isMobile) {
       if (!item) {
         return `
@@ -1181,7 +1702,6 @@ JSONフォーマット:
       const isEditing = state.editingManualId === item.id;
       const searchBaseQuery = item.memo ? `${item.name} ${item.memo}` : item.name;
 
-      // 主要ECサイト一括検索ボタン
       const ecLinks = [
         { label: 'Amazon', url: buildShopUrl('Amazon', searchBaseQuery), style: 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200' },
         { label: '楽天市場', url: buildShopUrl('楽天市場', searchBaseQuery), style: 'bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-200' },
@@ -1190,7 +1710,6 @@ JSONフォーマット:
         { label: '価格.com', url: buildShopUrl('価格.com', searchBaseQuery), style: 'bg-sky-50 hover:bg-sky-100 text-sky-800 border-sky-200' },
       ];
 
-      // 候補一覧セクション
       let candidatesHtml = '';
       if (item.status === 'loading') {
         candidatesHtml = `
@@ -1228,7 +1747,12 @@ JSONフォーマット:
 
             ${item.candidates.map((cand, index) => {
               const isCheapest = index === 0;
-              const shopUrl = buildShopUrl(cand.shop, cand.searchQuery || cand.title);
+              const primaryUrl = isSafeHttpUrl(cand.directUrl)
+                ? cand.directUrl
+                : buildShopUrl(cand.shop, cand.searchQuery || cand.title);
+              const primaryLabel = isSafeHttpUrl(cand.directUrl)
+                ? `${cand.shop}の該当ページ`
+                : `${cand.shop}で見る`;
               const infoUrl = buildProductInfoUrl(cand.title);
               const badgeCls = getShopBadgeClasses(cand.shop);
 
@@ -1237,7 +1761,6 @@ JSONフォーマット:
                   ${isCheapest
                     ? 'border-emerald-300 bg-emerald-50/30 shadow-xs'
                     : 'border-slate-200 bg-white hover:border-slate-300'}">
-                  <!-- 上段: ショップ・最安バッジ・価格 -->
                   <div class="flex items-start justify-between gap-2 mb-2">
                     <div class="flex items-center flex-wrap gap-1.5">
                       ${isCheapest ? `
@@ -1256,29 +1779,25 @@ JSONフォーマット:
                     </div>
                   </div>
 
-                  <!-- 候補商品名 -->
                   <h4 class="text-sm font-bold text-slate-900 leading-snug mb-1.5">
                     ${escapeHtml(cand.title)}
                   </h4>
 
-                  <!-- 送料・ポイント補足 -->
                   <div class="text-[11px] font-medium text-emerald-700 bg-emerald-50/80 inline-block px-2 py-0.5 rounded-md mb-2">
                     ${escapeHtml(cand.shippingNote)}
                   </div>
 
-                  <!-- 商品特徴・説明文 -->
                   <p class="text-xs text-slate-600 leading-relaxed mb-3">
                     ${escapeHtml(cand.description)}
                   </p>
 
-                  <!-- 外部リンクボタン群 -->
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <a href="${shopUrl}" target="_blank" rel="noopener noreferrer"
+                    <a href="${primaryUrl}" target="_blank" rel="noopener noreferrer"
                       class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition
                       ${isCheapest
                         ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
                         : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs'}">
-                      <span>${escapeHtml(cand.shop)}で見る</span>
+                      <span class="truncate">${escapeHtml(primaryLabel)}</span>
                       <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
                       </svg>
@@ -1295,15 +1814,15 @@ JSONフォーマット:
               `;
             }).join('')}
 
-            <!-- Google検索グラウンディング参照ソース（取得できた場合のみ表示） -->
+            <!-- Web検索グラウンディング参照元URL一覧 -->
             ${item.sources && item.sources.length > 0 ? `
               <div class="pt-2 border-t border-slate-100">
-                <div class="text-[11px] font-semibold text-slate-400 mb-1.5">リサーチ参照元</div>
+                <div class="text-[11px] font-semibold text-slate-400 mb-1.5">Web検索の参照ページ（実URL）</div>
                 <div class="flex flex-wrap gap-1.5">
                   ${item.sources.map(src => `
                     <a href="${escapeHtml(src.uri)}" target="_blank" rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-2 py-1 rounded-lg max-w-full truncate transition">
-                      <span class="truncate max-w-[180px]">${escapeHtml(src.title)}</span>
+                      class="inline-flex items-center gap-1 text-[11px] text-slate-600 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 px-2 py-1 rounded-lg max-w-full transition">
+                      <span class="truncate max-w-[190px]">${escapeHtml(src.title)}</span>
                       <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
                       </svg>
@@ -1315,21 +1834,53 @@ JSONフォーマット:
           </div>
         `;
       } else {
+        // エラー・未取得時の診断付きガイド表示
+        const errTitle = item.errorSummary || 'まだ価格候補が取得されていません';
+        const errHint = item.errorHint || '「再リサーチ」を押すか、上の主要ECサイトリンクから直接確認してください。';
+        const hasLog = Array.isArray(item.errorLog) && item.errorLog.length > 0;
+
         candidatesHtml = `
-          <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-center space-y-3">
-            <p class="text-xs sm:text-sm text-amber-900 font-medium leading-relaxed">
-              ${escapeHtml(item.errorMessage || 'まだ価格候補がありません。「再リサーチ」を押すか、上の主要ECサイトリンクから直接価格を確認できます。')}
-            </p>
-            <div class="flex items-center justify-center gap-2 flex-wrap">
+          <div class="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 space-y-3">
+            <div class="flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-rose-900">${escapeHtml(errTitle)}</div>
+                <p class="text-xs text-rose-800/90 mt-1 leading-relaxed">${escapeHtml(errHint)}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-2">
               <button type="button" data-recheck-id="${item.id}"
-                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer">
-                もう一度リサーチする
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                再リサーチする
+              </button>
+              <button type="button" data-open-settings="true"
+                class="px-3.5 py-2 rounded-xl bg-white border border-rose-300 hover:bg-rose-100/70 text-rose-900 text-xs font-bold transition cursor-pointer">
+                API設定を開く
               </button>
               <button type="button" data-toggle-edit-id="${item.id}"
-                class="px-3.5 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition cursor-pointer">
-                価格を手動入力する
+                class="px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                価格を手動入力
               </button>
             </div>
+
+            ${hasLog ? `
+              <details class="rounded-xl bg-white/90 border border-rose-200/80 p-2.5 text-[11px]">
+                <summary class="font-semibold text-rose-800 cursor-pointer select-none">エラー詳細（試行ログ ${item.errorLog.length}件）を表示</summary>
+                <div class="mt-2 space-y-1.5 font-mono text-slate-600">
+                  ${item.errorLog.map(log => `
+                    <div class="border-t border-slate-100 pt-1.5 first:border-t-0 first:pt-0">
+                      <div class="font-semibold text-slate-800">${escapeHtml(log.label)}</div>
+                      <div class="text-rose-700 break-all">HTTP ${log.status || 'ERR'}: ${escapeHtml(log.error)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </details>
+            ` : ''}
           </div>
         `;
       }
@@ -1341,6 +1892,7 @@ JSONフォーマット:
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug break-words">${escapeHtml(item.name)}</h2>
+                ${buildModeBadgeHtml(item.researchMode)}
               </div>
               ${item.memo && !isEditing ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(item.memo)}</p>` : ''}
             </div>
@@ -1361,12 +1913,11 @@ JSONフォーマット:
                 ${item.updatedAt ? `<span class="text-[10px] text-slate-400">(${formatTimestamp(item.updatedAt)}更新)</span>` : ''}
               </div>
               <div class="flex items-baseline gap-2">
-                <span class="text-2xl font-extrabold text-emerald-700 tracking-tight">${unitPrice !== null ? formatYen(unitPrice) : '調査待ち'}</span>
+                <span class="text-2xl font-extrabold text-emerald-700 tracking-tight">${unitPrice !== null ? formatYen(unitPrice) : '未取得'}</span>
                 ${qty > 1 && unitPrice !== null ? `<span class="text-xs font-semibold text-slate-500">×${qty} = ${formatYen(unitPrice * qty)}</span>` : ''}
               </div>
             </div>
 
-            <!-- 数量変更ボタン -->
             <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl p-1">
               <button type="button" data-qty-delta="-1" data-qty-id="${item.id}" aria-label="個数を減らす"
                 class="w-7 h-7 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-bold shadow-2xs flex items-center justify-center transition cursor-pointer">−</button>
@@ -1376,12 +1927,12 @@ JSONフォーマット:
             </div>
           </div>
 
-          <!-- 手動価格・メモ編集フォーム（開閉式） -->
+          <!-- 手動価格・メモ編集フォーム -->
           ${isEditing ? `
             <form data-manual-edit-form="${item.id}" class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3 mb-3 space-y-2.5">
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">手動単価（円・空欄で自動値に戻す）</label>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">手動単価（円・空欄で自動値）</label>
                   <input type="number" name="manualPrice" min="0" value="${item.manualPrice !== null && item.manualPrice !== undefined ? item.manualPrice : ''}" placeholder="例: 980"
                     class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm outline-none focus:border-indigo-500" />
                 </div>
@@ -1469,12 +2020,10 @@ JSONフォーマット:
       `;
     }
 
-    /** 詳細パネルを描画 */
     function renderDetailPanels() {
       const selectedItem = state.items.find(i => i.id === state.selectedId) || null;
       dom.desktopDetailContent.innerHTML = buildDetailHtml(selectedItem, false);
 
-      // モバイルモーダルが開いている場合は中身も同期更新
       if (!dom.mobileDetailModal.classList.contains('hidden')) {
         if (selectedItem) {
           dom.mobileDetailContent.innerHTML = buildDetailHtml(selectedItem, true);
@@ -1484,7 +2033,6 @@ JSONフォーマット:
       }
     }
 
-    /** モバイル用詳細ボトムシートを開く */
     function openMobileDetail(itemId) {
       const item = state.items.find(i => i.id === itemId);
       if (!item) return;
@@ -1493,13 +2041,24 @@ JSONフォーマット:
       document.body.classList.add('overflow-hidden');
     }
 
-    /** モバイル用詳細ボトムシートを閉じる */
     function closeMobileDetail() {
       dom.mobileDetailModal.classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
     }
 
-    /** 購入履歴モーダルの中身を描画 */
+    function openSettingsModal() {
+      dom.apiKeyInput.value = state.settings.userApiKey || '';
+      dom.groundingToggle.checked = Boolean(state.settings.enableGrounding);
+      updateApiStatusIndicators();
+      dom.settingsModal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeSettingsModal() {
+      dom.settingsModal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
     function renderHistoryModal() {
       resetClearHistoryConfirm();
 
@@ -1588,9 +2147,7 @@ JSONフォーマット:
         </button>
       `;
 
-      const timer = setTimeout(() => {
-        toast.remove();
-      }, 5500);
+      const timer = setTimeout(() => toast.remove(), 5500);
 
       toast.querySelector('.undo-btn').addEventListener('click', () => {
         clearTimeout(timer);
@@ -1607,7 +2164,7 @@ JSONフォーマット:
       toast.className = 'pointer-events-auto bg-slate-900 text-white rounded-2xl shadow-lg px-4 py-2.5 text-xs sm:text-sm font-medium animate-popIn';
       toast.textContent = message;
       dom.toastContainer.appendChild(toast);
-      setTimeout(() => toast.remove(), 3000);
+      setTimeout(() => toast.remove(), 3200);
     }
 
     // =========================================================
@@ -1619,10 +2176,7 @@ JSONフォーマット:
         e.preventDefault();
         const name = dom.nameInput.value.trim();
         if (!name) return;
-        const qty = dom.qtyInput.value;
-        const memo = dom.memoInput.value.trim();
-
-        addItem(name, qty, memo);
+        addItem(name, dom.qtyInput.value, dom.memoInput.value.trim());
 
         dom.nameInput.value = '';
         dom.qtyInput.value = '1';
@@ -1630,15 +2184,12 @@ JSONフォーマット:
         dom.nameInput.focus();
       });
 
-      // クイック入力チップ（ワンタップ登録＆自動リサーチ）
+      // クイック入力チップ
       dom.quickChips.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-quick-idx]');
         if (!btn) return;
-        const idx = parseInt(btn.dataset.quickIdx, 10);
-        const suggestion = QUICK_SUGGESTIONS[idx];
-        if (suggestion) {
-          addItem(suggestion.name, suggestion.qty, suggestion.memo);
-        }
+        const suggestion = QUICK_SUGGESTIONS[parseInt(btn.dataset.quickIdx, 10)];
+        if (suggestion) addItem(suggestion.name, suggestion.qty, suggestion.memo);
       });
 
       // 並び替え変更
@@ -1648,7 +2199,7 @@ JSONフォーマット:
         renderShoppingList();
       });
 
-      // 買い物リスト内のクリック（購入完了ボタン / カード選択）
+      // 買い物リスト内クリック
       dom.listContainer.addEventListener('click', (e) => {
         const purchaseBtn = e.target.closest('[data-purchase-id]');
         if (purchaseBtn) {
@@ -1664,38 +2215,36 @@ JSONフォーマット:
           state.editingManualId = null;
           renderShoppingList();
           renderDetailPanels();
-          if (!isDesktopView()) {
-            openMobileDetail(id);
-          }
+          if (!isDesktopView()) openMobileDetail(id);
         }
       });
 
-      // 詳細パネル共通のイベント委譲（デスクトップ＆モバイル両対応）
+      // 詳細パネル共通アクション
       const handleDetailAction = (e) => {
-        const closeBtn = e.target.closest('[data-close-mobile-detail]');
-        if (closeBtn) {
+        if (e.target.closest('[data-close-mobile-detail]')) {
           closeMobileDetail();
           return;
         }
-
+        if (e.target.closest('[data-open-settings]')) {
+          closeMobileDetail();
+          openSettingsModal();
+          return;
+        }
         const purchaseBtn = e.target.closest('[data-purchase-id]');
         if (purchaseBtn) {
           markAsPurchased(purchaseBtn.dataset.purchaseId);
           return;
         }
-
         const recheckBtn = e.target.closest('[data-recheck-id]');
         if (recheckBtn) {
           researchItemPrice(recheckBtn.dataset.recheckId);
           return;
         }
-
         const qtyBtn = e.target.closest('[data-qty-id]');
         if (qtyBtn) {
           updateItemQty(qtyBtn.dataset.qtyId, parseInt(qtyBtn.dataset.qtyDelta, 10));
           return;
         }
-
         const toggleEditBtn = e.target.closest('[data-toggle-edit-id]');
         if (toggleEditBtn) {
           const id = toggleEditBtn.dataset.toggleEditId;
@@ -1703,14 +2252,11 @@ JSONフォーマット:
           renderDetailPanels();
           return;
         }
-
-        const cancelEditBtn = e.target.closest('[data-cancel-edit]');
-        if (cancelEditBtn) {
+        if (e.target.closest('[data-cancel-edit]')) {
           state.editingManualId = null;
           renderDetailPanels();
           return;
         }
-
         const deleteBtn = e.target.closest('[data-delete-id]');
         if (deleteBtn) {
           removeItemPermanently(deleteBtn.dataset.deleteId);
@@ -1722,10 +2268,7 @@ JSONフォーマット:
         const form = e.target.closest('[data-manual-edit-form]');
         if (!form) return;
         e.preventDefault();
-        const itemId = form.dataset.manualEditForm;
-        const priceVal = form.elements.manualPrice.value;
-        const memoVal = form.elements.memo.value;
-        saveManualEdit(itemId, priceVal, memoVal);
+        saveManualEdit(form.dataset.manualEditForm, form.elements.manualPrice.value, form.elements.memo.value);
       };
 
       dom.desktopDetailContent.addEventListener('click', handleDetailAction);
@@ -1733,9 +2276,40 @@ JSONフォーマット:
       dom.desktopDetailContent.addEventListener('submit', handleManualFormSubmit);
       dom.mobileDetailContent.addEventListener('submit', handleManualFormSubmit);
 
-      // モバイル詳細モーダルを閉じる操作
       dom.mobileDetailBackdrop.addEventListener('click', closeMobileDetail);
       dom.mobileDetailHandle.addEventListener('click', closeMobileDetail);
+
+      // API設定モーダル開閉・操作
+      dom.openSettingsBtn.addEventListener('click', openSettingsModal);
+      dom.bannerOpenSettingsBtn.addEventListener('click', openSettingsModal);
+      dom.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      dom.settingsBackdrop.addEventListener('click', closeSettingsModal);
+
+      dom.toggleApiKeyVisBtn.addEventListener('click', () => {
+        dom.apiKeyInput.type = dom.apiKeyInput.type === 'password' ? 'text' : 'password';
+      });
+
+      dom.apiSettingsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.settings.userApiKey = dom.apiKeyInput.value.trim();
+        state.settings.enableGrounding = dom.groundingToggle.checked;
+        state.apiStatus.state = 'unknown';
+        saveState();
+        updateApiStatusIndicators();
+        hideApiAlertBanner();
+        showSimpleToast('API設定を保存しました（「接続テストを実行」で確認できます）');
+      });
+
+      dom.clearApiKeyBtn.addEventListener('click', () => {
+        state.settings.userApiKey = '';
+        dom.apiKeyInput.value = '';
+        state.apiStatus.state = 'unknown';
+        saveState();
+        updateApiStatusIndicators();
+        showSimpleToast('保存していたAPIキーを削除しました');
+      });
+
+      dom.runConnectionTestBtn.addEventListener('click', runConnectionTest);
 
       // 購入履歴モーダル開閉
       dom.openHistoryBtn.addEventListener('click', () => {
@@ -1753,7 +2327,6 @@ JSONフォーマット:
       dom.closeHistoryBtn.addEventListener('click', closeHistory);
       dom.historyBackdrop.addEventListener('click', closeHistory);
 
-      // 購入履歴内のアクション
       dom.historyListContainer.addEventListener('click', (e) => {
         const restoreBtn = e.target.closest('[data-restore-history-id]');
         if (restoreBtn) {
@@ -1767,7 +2340,6 @@ JSONフォーマット:
         }
       });
 
-      // 履歴全削除の2段階確認（confirm()を使わない安全なUI）
       dom.clearHistoryAskBtn.addEventListener('click', () => {
         dom.clearHistoryAskBtn.classList.add('hidden');
         dom.clearHistoryConfirmGroup.classList.remove('hidden');
@@ -1778,12 +2350,12 @@ JSONフォーマット:
       // Escキーでモーダルを閉じる
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if (!dom.settingsModal.classList.contains('hidden')) closeSettingsModal();
           if (!dom.historyModal.classList.contains('hidden')) closeHistory();
           if (!dom.mobileDetailModal.classList.contains('hidden')) closeMobileDetail();
         }
       });
 
-      // リサイズ時のレスポンシブ調整
       window.addEventListener('resize', () => {
         if (isDesktopView() && !dom.mobileDetailModal.classList.contains('hidden')) {
           closeMobileDetail();
@@ -1799,7 +2371,6 @@ JSONフォーマット:
       renderQuickChips();
       bindEvents();
 
-      // デスクトップで既存アイテムがあれば先頭を選択状態にする
       if (isDesktopView() && state.items.length > 0 && !state.selectedId) {
         state.selectedId = getSortedItems()[0].id;
       }
