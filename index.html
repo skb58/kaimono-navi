@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2.4.0" />
-  <meta name="app-build-date" content="2026-12-06" />
+  <meta name="app-version" content="2.5.0" />
+  <meta name="app-build-date" content="2026-12-07" />
   <title>カイモノ最安ナビ | 自動最安値リサーチ付き買い物リスト</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -54,7 +54,7 @@
               title="更新確認・バージョン履歴を開く"
               class="relative inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition"
             >
-              <span id="headerVersionText">v2.4.0</span>
+              <span id="headerVersionText">v2.5.0</span>
               <span id="headerUpdateDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
             </button>
             <span id="webSearchModeBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
@@ -368,8 +368,8 @@
             <div>
               <div class="text-[11px] font-semibold text-slate-500">現在のバージョン</div>
               <div class="flex items-baseline gap-2 mt-0.5">
-                <span id="modalCurrentVersion" class="text-xl font-extrabold text-slate-900">v2.4.0</span>
-                <span id="modalBuildDate" class="text-[11px] font-mono text-slate-500">2026-12-06</span>
+                <span id="modalCurrentVersion" class="text-xl font-extrabold text-slate-900">v2.5.0</span>
+                <span id="modalBuildDate" class="text-[11px] font-mono text-slate-500">2026-12-07</span>
               </div>
             </div>
             <span id="updateStatusPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">未確認</span>
@@ -525,10 +525,20 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '2.4.0';
-      const APP_BUILD_DATE = '2026-12-06';
+      const APP_VERSION = '2.5.0';
+      const APP_BUILD_DATE = '2026-12-07';
 
       const CHANGELOG = [
+        {
+          version: '2.5.0',
+          date: '2026-12-07',
+          title: 'ショップ名の隣にショップロゴを表示',
+          changes: [
+            '買い物リスト・最安値ヘッダー・商品候補・主要EC一括検索ボタン・参照ページ一覧・購入履歴のショップ名の隣に公式ショップロゴを自動表示',
+            'Amazon・楽天市場・Yahoo!ショッピング・ヨドバシ・価格.com・家電量販店・主要メーカー公式など30以上のショップ／ドメインに対応',
+            '未登録ショップやオフライン時も画像崩れが起きないブランドカラー付きフォールバックバッジを実装'
+          ]
+        },
         {
           version: '2.4.0',
           date: '2026-12-06',
@@ -649,28 +659,45 @@
         }
       ];
 
-      const SHOP_DOMAIN_HINTS = [
-        { keywords: ['amazon', 'アマゾン'], domains: ['amazon.co.jp', 'amzn.to', 'amazon.com'] },
-        { keywords: ['楽天', 'rakuten'], domains: ['item.rakuten.co.jp', 'books.rakuten.co.jp', 'rakuten.co.jp'] },
-        { keywords: ['yahoo', 'ヤフー', 'paypayモール', 'zozo'], domains: ['store.shopping.yahoo.co.jp', 'shopping.yahoo.co.jp', 'yahoo.co.jp'] },
-        { keywords: ['ヨドバシ', 'yodobashi'], domains: ['yodobashi.com'] },
-        { keywords: ['ビックカメラ', 'ビック', 'biccamera'], domains: ['biccamera.com'] },
-        { keywords: ['価格.com', '価格コム', 'kakaku'], domains: ['kakaku.com'] },
-        { keywords: ['ヤマダ', 'yamada'], domains: ['yamada-denkiweb.com'] },
-        { keywords: ['コジマ', 'kojima'], domains: ['kojima.net'] },
-        { keywords: ['エディオン', 'edion'], domains: ['edion.com'] },
-        { keywords: ['ジョーシン', 'joshin'], domains: ['joshinweb.jp'] },
-        { keywords: ['ノジマ', 'nojima'], domains: ['online.nojima.co.jp', 'nojima.co.jp'] },
-        { keywords: ['ケーズ', 'ksdenki'], domains: ['ksdenki.com'] },
-        { keywords: ['モノタロウ', 'monotaro'], domains: ['monotaro.com'] },
-        { keywords: ['qoo10'], domains: ['qoo10.jp'] },
-        { keywords: ['lohaco', 'ロハコ'], domains: ['lohaco.yahoo.co.jp', 'lohaco.jp'] },
-        { keywords: ['メルカリ', 'mercari'], domains: ['jp.mercari.com', 'mercari.com'] },
-        { keywords: ['コストコ', 'costco'], domains: ['costco.co.jp'] },
-        { keywords: ['イオン', 'aeon'], domains: ['aeonretail.com', 'aeonnetshop.com'] },
-        { keywords: ['カインズ', 'cainz'], domains: ['cainz.com'] },
-        { keywords: ['ニトリ', 'nitori'], domains: ['nitori-net.jp'] },
-        { keywords: ['無印', 'muji'], domains: ['muji.com'] }
+      // ショップ判定＋ロゴ用ドメイン＆フォールバックカラー定義
+      const SHOP_CATALOG = [
+        { keywords: ['amazon', 'アマゾン'], domains: ['amazon.co.jp', 'amzn.to', 'amazon.com'], favicon: 'amazon.co.jp', short: 'a', bg: 'bg-amber-500', fg: 'text-white' },
+        { keywords: ['楽天', 'rakuten'], domains: ['item.rakuten.co.jp', 'books.rakuten.co.jp', 'rakuten.co.jp'], favicon: 'rakuten.co.jp', short: 'R', bg: 'bg-rose-600', fg: 'text-white' },
+        { keywords: ['lohaco', 'ロハコ'], domains: ['lohaco.yahoo.co.jp', 'lohaco.jp'], favicon: 'lohaco.yahoo.co.jp', short: 'L', bg: 'bg-orange-500', fg: 'text-white' },
+        { keywords: ['yahoo', 'ヤフー', 'paypayモール'], domains: ['store.shopping.yahoo.co.jp', 'shopping.yahoo.co.jp', 'yahoo.co.jp'], favicon: 'shopping.yahoo.co.jp', short: 'Y!', bg: 'bg-red-600', fg: 'text-white' },
+        { keywords: ['ヨドバシ', 'yodobashi'], domains: ['yodobashi.com'], favicon: 'yodobashi.com', short: 'ヨ', bg: 'bg-sky-700', fg: 'text-white' },
+        { keywords: ['ビックカメラ', 'ビック', 'biccamera'], domains: ['biccamera.com'], favicon: 'biccamera.com', short: 'B', bg: 'bg-red-600', fg: 'text-white' },
+        { keywords: ['価格.com', '価格コム', 'kakaku'], domains: ['kakaku.com'], favicon: 'kakaku.com', short: '価', bg: 'bg-blue-700', fg: 'text-white' },
+        { keywords: ['ヤマダ', 'yamada'], domains: ['yamada-denkiweb.com', 'yamada-denki.jp'], favicon: 'yamada-denkiweb.com', short: 'ヤ', bg: 'bg-blue-600', fg: 'text-white' },
+        { keywords: ['コジマ', 'kojima'], domains: ['kojima.net'], favicon: 'kojima.net', short: 'コ', bg: 'bg-red-500', fg: 'text-white' },
+        { keywords: ['エディオン', 'edion'], domains: ['edion.com'], favicon: 'edion.com', short: 'E', bg: 'bg-blue-800', fg: 'text-white' },
+        { keywords: ['ジョーシン', 'joshin'], domains: ['joshinweb.jp'], favicon: 'joshinweb.jp', short: 'J', bg: 'bg-rose-500', fg: 'text-white' },
+        { keywords: ['ノジマ', 'nojima'], domains: ['online.nojima.co.jp', 'nojima.co.jp'], favicon: 'online.nojima.co.jp', short: 'N', bg: 'bg-sky-600', fg: 'text-white' },
+        { keywords: ['ケーズ', 'ksdenki'], domains: ['ksdenki.com'], favicon: 'ksdenki.com', short: 'K', bg: 'bg-blue-700', fg: 'text-white' },
+        { keywords: ['ソフマップ', 'sofmap'], domains: ['sofmap.com'], favicon: 'sofmap.com', short: 'S', bg: 'bg-indigo-600', fg: 'text-white' },
+        { keywords: ['モノタロウ', 'monotaro'], domains: ['monotaro.com'], favicon: 'monotaro.com', short: 'M', bg: 'bg-red-700', fg: 'text-white' },
+        { keywords: ['qoo10'], domains: ['qoo10.jp'], favicon: 'qoo10.jp', short: 'Q', bg: 'bg-pink-600', fg: 'text-white' },
+        { keywords: ['メルカリ', 'mercari'], domains: ['jp.mercari.com', 'mercari.com'], favicon: 'jp.mercari.com', short: 'メ', bg: 'bg-rose-500', fg: 'text-white' },
+        { keywords: ['zozo', 'ゾゾ'], domains: ['zozo.jp'], favicon: 'zozo.jp', short: 'Z', bg: 'bg-slate-900', fg: 'text-white' },
+        { keywords: ['コストコ', 'costco'], domains: ['costco.co.jp'], favicon: 'costco.co.jp', short: 'C', bg: 'bg-red-700', fg: 'text-white' },
+        { keywords: ['イオン', 'aeon'], domains: ['aeonretail.com', 'aeonnetshop.com', 'aeonstyleonline.com'], favicon: 'aeonstyleonline.com', short: 'イ', bg: 'bg-fuchsia-700', fg: 'text-white' },
+        { keywords: ['カインズ', 'cainz'], domains: ['cainz.com'], favicon: 'cainz.com', short: 'C', bg: 'bg-emerald-700', fg: 'text-white' },
+        { keywords: ['ニトリ', 'nitori'], domains: ['nitori-net.jp'], favicon: 'nitori-net.jp', short: 'ニ', bg: 'bg-teal-600', fg: 'text-white' },
+        { keywords: ['無印', 'muji'], domains: ['muji.com'], favicon: 'muji.com', short: '無', bg: 'bg-red-900', fg: 'text-white' },
+        { keywords: ['ユニクロ', 'uniqlo'], domains: ['uniqlo.com'], favicon: 'uniqlo.com', short: 'U', bg: 'bg-red-600', fg: 'text-white' },
+        { keywords: ['マツキヨ', 'マツモトキヨシ', 'matsukiyo'], domains: ['matsukiyococokara-online.com'], favicon: 'matsukiyococokara-online.com', short: 'マ', bg: 'bg-yellow-400', fg: 'text-slate-900' },
+        { keywords: ['ウエルシア', 'welcia'], domains: ['welcia-yakkyoku.co.jp'], favicon: 'welcia-yakkyoku.co.jp', short: 'W', bg: 'bg-sky-600', fg: 'text-white' },
+        { keywords: ['ドン・キホーテ', 'ドンキ', 'donki'], domains: ['donki.com'], favicon: 'donki.com', short: 'ド', bg: 'bg-slate-900', fg: 'text-yellow-300' },
+        { keywords: ['駿河屋', 'surugaya'], domains: ['suruga-ya.jp'], favicon: 'suruga-ya.jp', short: '駿', bg: 'bg-blue-900', fg: 'text-white' },
+        { keywords: ['サウンドハウス', 'soundhouse'], domains: ['soundhouse.co.jp'], favicon: 'soundhouse.co.jp', short: 'SH', bg: 'bg-red-600', fg: 'text-white' },
+        { keywords: ['島村楽器', 'shimamura'], domains: ['store.shimamura.co.jp', 'shimamura.co.jp'], favicon: 'shimamura.co.jp', short: '島', bg: 'bg-rose-700', fg: 'text-white' },
+        { keywords: ['apple', 'アップル'], domains: ['apple.com'], favicon: 'apple.com', short: 'A', bg: 'bg-slate-900', fg: 'text-white' },
+        { keywords: ['ソニー', 'sony'], domains: ['sony.jp'], favicon: 'sony.jp', short: 'S', bg: 'bg-slate-900', fg: 'text-white' },
+        { keywords: ['anker', 'アンカー'], domains: ['ankerjapan.com'], favicon: 'ankerjapan.com', short: 'A', bg: 'bg-sky-500', fg: 'text-white' },
+        { keywords: ['cio公式', 'cio'], domains: ['connectinternationalone.co.jp'], favicon: 'connectinternationalone.co.jp', short: 'C', bg: 'bg-slate-800', fg: 'text-white' },
+        { keywords: ['象印', 'zojirushi'], domains: ['zojirushi.co.jp'], favicon: 'zojirushi.co.jp', short: '象', bg: 'bg-slate-800', fg: 'text-white' },
+        { keywords: ['パナソニック', 'panasonic'], domains: ['panasonic.jp', 'ec-plus.panasonic.jp'], favicon: 'panasonic.jp', short: 'P', bg: 'bg-blue-700', fg: 'text-white' },
+        { keywords: ['ダイソン', 'dyson'], domains: ['dyson.co.jp'], favicon: 'dyson.co.jp', short: 'D', bg: 'bg-purple-700', fg: 'text-white' }
       ];
 
       const DEFAULT_SETTINGS = {
@@ -769,12 +796,12 @@
         const q = encodeURIComponent(query);
         const qDesc = encodeURIComponent(query + ' 公式 仕様 レビュー');
         return [
-          { name: 'Amazon', url: 'https://www.amazon.co.jp/s?k=' + q + '&s=price-asc-rank', style: 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100' },
-          { name: '楽天市場', url: 'https://search.rakuten.co.jp/search/mall/' + q + '/?s=2', style: 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100' },
-          { name: 'Yahoo!', url: 'https://shopping.yahoo.co.jp/search?p=' + q + '&X=2', style: 'bg-red-50 text-red-800 border-red-200 hover:bg-red-100' },
-          { name: 'ヨドバシ', url: 'https://www.yodobashi.com/?word=' + q, style: 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100' },
-          { name: '価格.com', url: 'https://kakaku.com/search_results/' + q + '/', style: 'bg-blue-50 text-blue-900 border-blue-200 hover:bg-blue-100' },
-          { name: '公式/仕様', url: 'https://www.google.com/search?q=' + qDesc, style: 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200' }
+          { name: 'Amazon', domain: 'amazon.co.jp', url: 'https://www.amazon.co.jp/s?k=' + q + '&s=price-asc-rank', style: 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100' },
+          { name: '楽天市場', domain: 'rakuten.co.jp', url: 'https://search.rakuten.co.jp/search/mall/' + q + '/?s=2', style: 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100' },
+          { name: 'Yahoo!', domain: 'shopping.yahoo.co.jp', url: 'https://shopping.yahoo.co.jp/search?p=' + q + '&X=2', style: 'bg-red-50 text-red-800 border-red-200 hover:bg-red-100' },
+          { name: 'ヨドバシ', domain: 'yodobashi.com', url: 'https://www.yodobashi.com/?word=' + q, style: 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100' },
+          { name: '価格.com', domain: 'kakaku.com', url: 'https://kakaku.com/search_results/' + q + '/', style: 'bg-blue-50 text-blue-900 border-blue-200 hover:bg-blue-100' },
+          { name: '公式/仕様', domain: '', iconEmoji: '📄', url: 'https://www.google.com/search?q=' + qDesc, style: 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200' }
         ];
       }
 
@@ -804,6 +831,33 @@
         return false;
       }
 
+      function extractCleanDomain(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        const str = raw.trim();
+        if (!str || isGroundingRedirectUrl(str)) return '';
+
+        try {
+          if (/^https?:\/\//i.test(str)) {
+            const host = new URL(str).hostname.replace(/^www\./i, '').toLowerCase();
+            if (host && host.indexOf('vertexaisearch.cloud.google.com') === -1) {
+              return host;
+            }
+            return '';
+          }
+        } catch (e) {
+          // continue
+        }
+
+        const domMatch = str.toLowerCase().match(/(?:^|[\s/(@])([a-z0-9-]+(?:\.[a-z0-9-]+)+)/);
+        if (domMatch && domMatch[1]) {
+          const host = domMatch[1].replace(/^www\./, '');
+          if (host.indexOf('vertexaisearch.cloud.google.com') === -1) {
+            return host;
+          }
+        }
+        return '';
+      }
+
       function extractHostLabel(url, fallbackTitle) {
         if (fallbackTitle && typeof fallbackTitle === 'string' && fallbackTitle.trim()) {
           return fallbackTitle.trim();
@@ -814,6 +868,83 @@
         } catch (e) {
           return '';
         }
+      }
+
+      // ショップ名・URL・ドメインからロゴ情報（ファビコンドメイン＆フォールバック色・文字）を解決
+      function getShopLogoMeta(shopName, url, sourceDomain) {
+        const sLower = (shopName || '').toLowerCase();
+        const urlDom = extractCleanDomain(url);
+        const srcDom = extractCleanDomain(sourceDomain);
+        const combined = (sLower + ' ' + srcDom + ' ' + urlDom).trim();
+
+        // 1. カタログからショップ名またはドメインで一致するブランドを探す
+        for (let i = 0; i < SHOP_CATALOG.length; i++) {
+          const entry = SHOP_CATALOG[i];
+          for (let j = 0; j < entry.keywords.length; j++) {
+            if (sLower && sLower.indexOf(entry.keywords[j]) !== -1) {
+              return {
+                domain: entry.favicon || entry.domains[0],
+                short: entry.short,
+                bg: entry.bg,
+                fg: entry.fg
+              };
+            }
+          }
+          for (let k = 0; k < entry.domains.length; k++) {
+            if (combined.indexOf(entry.domains[k]) !== -1) {
+              return {
+                domain: entry.favicon || entry.domains[0],
+                short: entry.short,
+                bg: entry.bg,
+                fg: entry.fg
+              };
+            }
+          }
+        }
+
+        // 2. カタログ外でも実ドメインが取れている場合はそのドメインのファビコンを使う
+        const bestDom = srcDom || urlDom;
+        const cleanName = (shopName || bestDom || '').trim();
+        const initialChar = cleanName ? cleanName.slice(0, 1).toUpperCase() : '店';
+
+        if (bestDom) {
+          return {
+            domain: bestDom,
+            short: initialChar,
+            bg: 'bg-indigo-100',
+            fg: 'text-indigo-700'
+          };
+        }
+
+        // 3. 実店舗名や「EC相場」などドメインが無い場合
+        return {
+          domain: '',
+          short: initialChar,
+          bg: 'bg-slate-200',
+          fg: 'text-slate-600'
+        };
+      }
+
+      function renderShopLogoHtml(shopName, url, sourceDomain, sizeOpt) {
+        if (!shopName && !url && !sourceDomain) return '';
+        const isMd = sizeOpt === 'md';
+        const boxCls = isMd ? 'w-5 h-5 rounded-[5px]' : 'w-4 h-4 rounded-[4px]';
+        const textCls = isMd ? 'text-[10px]' : 'text-[9px]';
+        const meta = getShopLogoMeta(shopName, url, sourceDomain);
+
+        if (!meta.domain) {
+          return '<span class="inline-flex ' + boxCls + ' items-center justify-center shrink-0 font-extrabold leading-none ' + textCls + ' ' + meta.bg + ' ' + meta.fg + '">' + escapeHtml(meta.short) + '</span>';
+        }
+
+        const faviconUrl = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(meta.domain) + '&sz=64';
+        return (
+          '<span class="inline-flex items-center justify-center shrink-0 align-middle">' +
+            '<img src="' + escapeHtml(faviconUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" ' +
+              'class="' + boxCls + ' object-contain bg-white border border-slate-200/80 p-[1px] shadow-[0_0_0_0.5px_rgba(15,23,42,0.04)]" ' +
+              'onerror="this.style.display=\'none\';if(this.nextElementSibling){this.nextElementSibling.style.display=\'inline-flex\';}" />' +
+            '<span style="display:none" class="' + boxCls + ' items-center justify-center shrink-0 font-extrabold leading-none ' + textCls + ' ' + meta.bg + ' ' + meta.fg + '">' + escapeHtml(meta.short) + '</span>' +
+          '</span>'
+        );
       }
 
       function buildShopSearchUrl(candidate, fallbackQuery) {
@@ -854,13 +985,13 @@
         const d = (sourceDomain || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
         if (d) result.push(d);
 
-        for (let i = 0; i < SHOP_DOMAIN_HINTS.length; i++) {
-          const hint = SHOP_DOMAIN_HINTS[i];
-          for (let j = 0; j < hint.keywords.length; j++) {
-            if (s.indexOf(hint.keywords[j]) !== -1) {
-              for (let k = 0; k < hint.domains.length; k++) {
-                if (result.indexOf(hint.domains[k]) === -1) {
-                  result.push(hint.domains[k]);
+        for (let i = 0; i < SHOP_CATALOG.length; i++) {
+          const entry = SHOP_CATALOG[i];
+          for (let j = 0; j < entry.keywords.length; j++) {
+            if (s.indexOf(entry.keywords[j]) !== -1) {
+              for (let k = 0; k < entry.domains.length; k++) {
+                if (result.indexOf(entry.domains[k]) === -1) {
+                  result.push(entry.domains[k]);
                 }
               }
               break;
@@ -911,7 +1042,6 @@
           let sourceTitle = '';
 
           if (useSearch) {
-            // 1. Step 2でAIが明示的に選んだ参照ページ番号（sourceChunkIndex）を最優先
             if (Number.isInteger(explicitIdx) && explicitIdx >= 0 && explicitIdx < chunks.length && chunks[explicitIdx] && chunks[explicitIdx].url) {
               resolvedUrl = chunks[explicitIdx].url;
               sourceTitle = extractHostLabel(chunks[explicitIdx].url, chunks[explicitIdx].title);
@@ -919,7 +1049,6 @@
               usedChunkIndices.add(explicitIdx);
             }
 
-            // 2. groundingSupports のテキストから価格・型番・ショップに一致する chunk を探す
             if (!resolvedUrl && supports.length > 0 && chunks.length > 0) {
               const supportChunkScores = new Map();
               const pricePlain = priceNum > 0 ? String(priceNum) : '';
@@ -976,14 +1105,12 @@
               }
             }
 
-            // 3. モデルが直接返した非検索URL（商品ページURL）
             if (!resolvedUrl && rawUrl && !isSearchResultUrl(rawUrl)) {
               resolvedUrl = rawUrl;
               sourceTitle = extractHostLabel(rawUrl, sourceDomain || shop);
               linkType = 'direct';
             }
 
-            // 4. groundingChunks 全体からショップドメイン一致するページを探す
             if (!resolvedUrl && chunks.length > 0 && targetDomains.length > 0) {
               let bestIdx = -1;
               let bestScore = 0;
@@ -1005,7 +1132,6 @@
               }
             }
 
-            // 5. 未使用の groundingChunk があれば割り当て
             if (!resolvedUrl && chunks.length > 0) {
               for (let k = 0; k < chunks.length; k++) {
                 if (!usedChunkIndices.has(k) && chunks[k] && chunks[k].url) {
@@ -1023,6 +1149,7 @@
             title: title,
             modelNumber: modelNumber,
             shop: shop,
+            sourceDomain: sourceDomain || extractCleanDomain(sourceTitle) || extractCleanDomain(resolvedUrl),
             price: priceNum > 0 ? priceNum : 0,
             shipping: c.shipping || '',
             note: c.note || '',
@@ -1538,7 +1665,6 @@
 
         const generationConfig = {};
         if (target.useSearch) {
-          // Google検索グラウンディングでは公式推奨の temperature: 1.0 を使用し、JSON強制を外してメタデータ欠落を防ぐ
           generationConfig.temperature = (typeof opts.temperature === 'number') ? opts.temperature : 1.0;
         } else {
           generationConfig.responseMimeType = 'application/json';
@@ -1625,7 +1751,6 @@
         };
       }
 
-      // ステップ1用：通常テキストでGoogle検索を実行（groundingChunksを確実に取得するためJSONを強制しない）
       function buildWebSearchProsePrompt(item) {
         const condList = (item.conditions || []).slice();
         if (item.customCondition) condList.push(item.customCondition);
@@ -1650,7 +1775,6 @@
         return lines.join('\n');
       }
 
-      // ステップ2用：ステップ1の検索結果テキスト＋番号付き参照ページ一覧からJSON構造化
       function buildStructuringPrompt(item, proseText, groundingChunks, groundingSupports) {
         const chunkLines = (groundingChunks || []).map(function (c, idx) {
           return '[' + idx + '] ' + c.title;
@@ -1701,7 +1825,6 @@
         return lines.join('\n');
       }
 
-      // 相場推定モード（Web検索OFF時）の1ステップJSONプロンプト
       function buildEstimateJsonPrompt(item) {
         const condList = (item.conditions || []).slice();
         if (item.customCondition) condList.push(item.customCondition);
@@ -1765,8 +1888,15 @@
         }
 
         let lowestShop = parsed.lowestShop || '';
+        let lowestShopDomain = '';
+        let lowestShopUrl = '';
         if (!lowestShop && resolved.length > 0) {
           lowestShop = resolved[0].shop;
+        }
+        if (resolved.length > 0) {
+          const matchedTop = resolved.find(function (c) { return c.shop === lowestShop; }) || resolved[0];
+          lowestShopDomain = matchedTop.sourceDomain || matchedTop.sourceTitle || '';
+          lowestShopUrl = matchedTop.url || '';
         }
 
         const directCount = resolved.filter(function (c) { return c.linkType === 'direct'; }).length;
@@ -1777,6 +1907,8 @@
           modelUsed: target.label,
           lowestPrice: lowestPrice,
           lowestShop: lowestShop || 'EC相場',
+          lowestShopDomain: lowestShopDomain,
+          lowestShopUrl: lowestShopUrl,
           summary: parsed.summary || '',
           candidates: resolved,
           groundingChunks: groundingChunks || [],
@@ -1796,7 +1928,6 @@
         for (let i = 0; i < targets.length; i++) {
           const target = targets[i];
 
-          // Web検索モデルがすべて参照URL 0件だった場合、相場推定へ落ちる前にWeb検索の本文結果を優先採用する
           if (!target.useSearch && fallbackWebResult) {
             settings.smartSkip = {
               model: fallbackWebTarget.model,
@@ -1810,17 +1941,13 @@
 
           try {
             if (target.useSearch) {
-              // ステップ1：通常テキスト＋temperature: 1.0 でGoogle検索を実行
               const step1Prompt = buildWebSearchProsePrompt(item);
               const step1Res = await callGeminiOnce(target, step1Prompt, { temperature: 1.0 });
 
               const chunkCount = step1Res.groundingChunks.length;
               const queryCount = step1Res.webSearchQueries.length;
-
-              // 他にまだ試せるWeb検索モデルがあり、今回 chunkCount === 0 なら次モデルも試す準備
               const hasMoreSearchModels = targets.slice(i + 1).some(function (t) { return t.useSearch; });
 
-              // ステップ2：軽量JSON構造化（参照ページ番号の紐づけ）
               const structModel = { model: 'gemini-3.5-flash-lite', useSearch: false, label: 'JSON整形' };
               const step2Prompt = buildStructuringPrompt(
                 item,
@@ -1833,7 +1960,6 @@
               try {
                 step2Res = await callGeminiOnce(structModel, step2Prompt, { temperature: 0.1 });
               } catch (structErr) {
-                // 万一 flash-lite が失敗したら同じモデルでJSON整形
                 step2Res = await callGeminiOnce(
                   { model: target.model, useSearch: false, label: 'JSON整形' },
                   step2Prompt,
@@ -1883,7 +2009,6 @@
               renderHeaderStats();
               return built;
             } else {
-              // 相場推定モード（1ステップJSON）
               const prompt = buildEstimateJsonPrompt(item);
               const res = await callGeminiOnce(target, prompt, { temperature: 0.3 });
               const parsed = extractJsonFromText(res.text);
@@ -2198,6 +2323,8 @@
           current.modelUsed = result.modelUsed;
           current.lowestPrice = result.lowestPrice;
           current.lowestShop = result.lowestShop;
+          current.lowestShopDomain = result.lowestShopDomain || '';
+          current.lowestShopUrl = result.lowestShopUrl || '';
           current.summary = result.summary;
           current.candidates = result.candidates;
           current.groundingChunks = result.groundingChunks;
@@ -2227,6 +2354,8 @@
           customCondition: (payload.customCondition || '').trim(),
           lowestPrice: 0,
           lowestShop: '',
+          lowestShopDomain: '',
+          lowestShopUrl: '',
           sourceType: '',
           modelUsed: '',
           summary: '',
@@ -2423,7 +2552,11 @@
           const priceChanged = manualPrice > 0 && manualPrice !== item.lowestPrice;
           const shopChanged = manualShop && manualShop !== item.lowestShop;
           if (manualPrice > 0) item.lowestPrice = manualPrice;
-          if (manualShop) item.lowestShop = manualShop;
+          if (manualShop) {
+            item.lowestShop = manualShop;
+            item.lowestShopDomain = '';
+            item.lowestShopUrl = '';
+          }
           if (priceChanged || shopChanged) {
             item.sourceType = 'manual';
             item.status = 'done';
@@ -2631,12 +2764,18 @@
             const budgetBadge = budgetInfo
               ? '<div class="mt-1"><span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ' + budgetInfo.badgeClass + '">' + escapeHtml(budgetInfo.label) + '</span></div>'
               : '';
+            const shopLogoHtml = item.lowestShop
+              ? renderShopLogoHtml(item.lowestShop, item.lowestShopUrl, item.lowestShopDomain, 'sm')
+              : '';
             priceBlockHtml =
               '<div class="text-right shrink-0">' +
                 '<div class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">' + escapeHtml(formatYen(item.lowestPrice)) + '</div>' +
                 '<div class="flex items-center justify-end gap-1 mt-0.5">' +
                   renderSourceBadge(item.sourceType) +
-                  '<span class="text-[11px] text-slate-500 max-w-[110px] truncate">' + escapeHtml(item.lowestShop || '') + '</span>' +
+                  '<span class="inline-flex items-center gap-1 text-[11px] text-slate-600 font-medium max-w-[130px]">' +
+                    shopLogoHtml +
+                    '<span class="truncate">' + escapeHtml(item.lowestShop || '') + '</span>' +
+                  '</span>' +
                 '</div>' +
                 budgetBadge +
               '</div>';
@@ -2729,7 +2868,14 @@
           : '';
 
         const ecButtonsHtml = ecLinks.map(function (ec) {
-          return '<a href="' + escapeHtml(ec.url) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition text-center ' + ec.style + '">' + escapeHtml(ec.name) + ' ↗</a>';
+          const ecIconHtml = ec.domain
+            ? renderShopLogoHtml(ec.name, '', ec.domain, 'sm')
+            : '<span class="text-xs leading-none">' + escapeHtml(ec.iconEmoji || '🔎') + '</span>';
+          return '<a href="' + escapeHtml(ec.url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition ' + ec.style + '">' +
+            ecIconHtml +
+            '<span class="truncate">' + escapeHtml(ec.name) + '</span>' +
+            '<span class="opacity-70 text-[10px]">↗</span>' +
+          '</a>';
         }).join('');
 
         let bodySectionHtml = '';
@@ -2774,6 +2920,7 @@
                 const directUrl = hasDirectUrl ? c.url : '';
                 const shopSearchUrl = buildShopSearchUrl(c, searchQuery);
                 const descUrl = 'https://www.google.com/search?q=' + encodeURIComponent((c.title || searchQuery) + ' 仕様 レビュー');
+                const candLogoHtml = renderShopLogoHtml(c.shop || '主要EC', directUrl, c.sourceDomain || c.sourceTitle, 'sm');
 
                 const rankBadge = idx === 0
                   ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">最安候補</span>'
@@ -2808,9 +2955,12 @@
                   '<div class="p-3 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white transition">' +
                     '<div class="flex items-start justify-between gap-2">' +
                       '<div class="min-w-0">' +
-                        '<div class="flex items-center flex-wrap gap-1.5 mb-0.5">' +
+                        '<div class="flex items-center flex-wrap gap-1.5 mb-1">' +
                           rankBadge +
-                          '<span class="text-[11px] font-bold text-slate-600">' + escapeHtml(c.shop || '主要EC') + '</span>' +
+                          '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700">' +
+                            candLogoHtml +
+                            '<span>' + escapeHtml(c.shop || '主要EC') + '</span>' +
+                          '</span>' +
                           linkStatusBadge +
                         '</div>' +
                         '<div class="text-xs font-bold text-slate-900 leading-snug">' + escapeHtml(c.title || item.name) + '</div>' +
@@ -2843,7 +2993,12 @@
                 '<div class="text-[11px] font-bold text-emerald-900">🌐 AIが価格を参照した実ページ一覧（' + refs.length + '件）</div>' +
                 '<div class="flex flex-wrap gap-1.5">' +
                   refs.map(function (r, idx) {
-                    return '<a href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 bg-white hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg max-w-full truncate transition">[' + (idx + 1) + '] ' + escapeHtml(r.title) + ' ↗</a>';
+                    const refLogo = renderShopLogoHtml(r.title, r.url, r.title, 'sm');
+                    return '<a href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 bg-white hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg max-w-full transition">' +
+                      refLogo +
+                      '<span class="truncate">[' + (idx + 1) + '] ' + escapeHtml(r.title) + '</span>' +
+                      '<span class="shrink-0 opacity-70">↗</span>' +
+                    '</a>';
                   }).join('') +
                 '</div>' +
               '</div>'
@@ -2877,6 +3032,10 @@
             '</div>';
         }
 
+        const headerShopLogoHtml = item.lowestShop
+          ? renderShopLogoHtml(item.lowestShop, item.lowestShopUrl, item.lowestShopDomain, 'md')
+          : '';
+
         const priceHeaderHtml =
           '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">' +
             '<div>' +
@@ -2885,7 +3044,10 @@
                 renderSourceBadge(item.sourceType) +
               '</div>' +
               '<div class="text-2xl font-extrabold text-slate-900 mt-0.5">' + escapeHtml(formatYen(item.lowestPrice)) + '</div>' +
-              '<div class="text-[11px] text-slate-500">' + escapeHtml(item.lowestShop || '未取得') + '</div>' +
+              '<div class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 mt-1">' +
+                headerShopLogoHtml +
+                '<span>' + escapeHtml(item.lowestShop || '未取得') + '</span>' +
+              '</div>' +
             '</div>' +
             (budgetInfo
               ? '<span class="px-2.5 py-1 rounded-xl text-xs font-bold ' + budgetInfo.badgeClass + '">' + escapeHtml(budgetInfo.label) + '</span>'
@@ -2965,14 +3127,22 @@
         }
 
         container.innerHTML = historyItems.map(function (h) {
-          const sub = [h.maker, h.modelNumber, h.lowestShop].filter(Boolean).join(' / ');
+          const metaSub = [h.maker, h.modelNumber].filter(Boolean).join(' / ');
+          const shopBadge = h.lowestShop
+            ? '<span class="inline-flex items-center gap-1">' +
+                renderShopLogoHtml(h.lowestShop, h.lowestShopUrl, h.lowestShopDomain, 'sm') +
+                '<span>' + escapeHtml(h.lowestShop) + '</span>' +
+              '</span>'
+            : '';
+
           return (
             '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">' +
               '<div class="min-w-0">' +
                 '<div class="text-xs font-bold text-slate-800 truncate">' + escapeHtml(h.name) + '</div>' +
-                '<div class="text-[11px] text-slate-500 mt-0.5">' +
-                  escapeHtml(formatYen(h.lowestPrice)) +
-                  (sub ? ' ・ ' + escapeHtml(sub) : '') +
+                '<div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500 mt-0.5">' +
+                  '<span class="font-bold text-slate-700">' + escapeHtml(formatYen(h.lowestPrice)) + '</span>' +
+                  (shopBadge ? '<span>・</span>' + shopBadge : '') +
+                  (metaSub ? '<span>・</span><span>' + escapeHtml(metaSub) + '</span>' : '') +
                 '</div>' +
                 '<div class="text-[10px] text-slate-400 mt-0.5">購入日時: ' + escapeHtml(formatDate(h.purchasedAt)) + '</div>' +
               '</div>' +
