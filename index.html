@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="app-version" content="2.3.0" />
+  <meta name="app-build-date" content="2026-12-06" />
   <title>カイモノ最安ナビ | 自動最安値リサーチ付き買い物リスト</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -44,8 +46,17 @@
           🛒
         </div>
         <div>
-          <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">カイモノ最安ナビ</h1>
+            <button
+              type="button"
+              id="btnOpenVersion"
+              title="更新確認・バージョン履歴を開く"
+              class="relative inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition"
+            >
+              <span id="headerVersionText">v2.3.0</span>
+              <span id="headerUpdateDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            </button>
             <span id="webSearchModeBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
             <span id="smartSkipBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
           </div>
@@ -53,7 +64,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+      <div class="flex items-center gap-2 sm:gap-2.5 ml-auto">
         <div class="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80 text-xs">
           <div>
             <span class="text-slate-500">未購入</span>
@@ -92,6 +103,27 @@
       </div>
     </div>
   </header>
+
+  <!-- 新バージョン更新通知バナー -->
+  <div id="updateBanner" class="hidden bg-indigo-600 text-white border-b border-indigo-700 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="text-base leading-none">🚀</span>
+        <span id="updateBannerText" class="font-semibold">新しいバージョンが利用可能です。</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnApplyUpdateBanner" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 font-extrabold transition shadow-sm">
+          🔄 今すぐ更新
+        </button>
+        <button type="button" id="btnOpenVersionFromBanner" class="px-2.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-semibold transition">
+          履歴を見る
+        </button>
+        <button type="button" id="btnDismissUpdateBanner" class="px-2 py-1.5 text-indigo-100 hover:text-white font-semibold">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Web検索 429 制限時の案内バナー -->
   <div id="banner429" class="hidden bg-amber-50 border-b border-amber-200">
@@ -315,6 +347,67 @@
     </div>
   </div>
 
+  <!-- バージョン情報・更新確認＆更新履歴モーダル -->
+  <div id="versionModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">🏷️</div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">バージョン情報 &amp; 更新履歴</h2>
+            <p class="text-[11px] text-slate-500">公開中ページの最新版チェック・キャッシュクリア更新</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseVersionModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll flex-1 space-y-4">
+        <!-- 現在のバージョン＆更新確認カード -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-500">現在のバージョン</div>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="modalCurrentVersion" class="text-xl font-extrabold text-slate-900">v2.3.0</span>
+                <span id="modalBuildDate" class="text-[11px] font-mono text-slate-500">2026-12-06</span>
+              </div>
+            </div>
+            <span id="updateStatusPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">未確認</span>
+          </div>
+
+          <div id="updateCheckMessage" class="text-xs text-slate-600 leading-relaxed">
+            「更新を確認」を押すと、公開サーバー上の最新版バージョンと照合します。
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" id="btnCheckUpdate" class="flex-1 min-w-[130px] px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+              🔍 更新を確認
+            </button>
+            <button type="button" id="btnApplyUpdateModal" class="flex-1 min-w-[130px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              🔄 アプリを更新（再読込）
+            </button>
+          </div>
+
+          <div id="lastCheckedAtText" class="text-[10px] text-slate-400">最終確認：未実行</div>
+        </div>
+
+        <!-- 日付付きバージョン履歴 -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-800">バージョン履歴（更新内容）</h3>
+            <span id="changelogCountBadge" class="text-[10px] text-slate-400"></span>
+          </div>
+          <div id="changelogListContainer" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex justify-between items-center text-[11px] text-slate-500">
+        <span>リストやAPI設定は更新後も保持されます</span>
+        <button type="button" id="btnCloseVersionFooter" class="px-4 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- API設定＆接続テストモーダル -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto custom-scroll">
@@ -409,7 +502,7 @@
           </div>
         </div>
 
-        <!-- 無料APIキー取得手順 -->
+        <!-- APIキー取得手順 -->
         <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs">
           <summary class="font-bold text-slate-700 cursor-pointer select-none">
             ℹ️ Google AI Studio でのAPIキー取得・Web検索有効化手順
@@ -432,10 +525,69 @@
     (function () {
       'use strict';
 
+      const APP_VERSION = '2.3.0';
+      const APP_BUILD_DATE = '2026-12-06';
+
+      const CHANGELOG = [
+        {
+          version: '2.3.0',
+          date: '2026-12-06',
+          title: '更新確認・バージョン履歴・更新ボタンを追加',
+          changes: [
+            'ヘッダーにバージョンバッジ（v2.3.0）を追加し、バージョン情報＆日付付き更新履歴モーダルを新設',
+            '起動時の自動更新チェックおよび手動「更新を確認」機能を追加（公開中HTMLの最新バージョンを自動照合）',
+            '新しいバージョン検知時の上部通知バナーと、キャッシュをクリアして確実に最新版へ切り替える「今すぐ更新」ボタンを実装',
+            'バージョンアップ後の初回起動時に更新完了トーストを表示'
+          ]
+        },
+        {
+          version: '2.2.0',
+          date: '2026-12-06',
+          title: '価格取得元の商品ページ直リンク対応',
+          changes: [
+            'Google検索グラウンディングの根拠データ（groundingSupports / groundingChunks）から、価格を読み取った実ページURLを各候補へ自動紐づけ',
+            '「🔗 価格取得元の商品ページへ ↗」ボタンと「🔍 ショップ検索 ↗」ボタンを区別して表示',
+            '詳細パネル下部に「AIが価格を参照した実ページ一覧」を追加',
+            'Web検索ON/OFF切替時にスマートスキップを自動リセットするよう修正'
+          ]
+        },
+        {
+          version: '2.1.0',
+          date: '2026-12-06',
+          title: 'メーカー・型番・予算・購入条件の詳細指定に対応',
+          changes: [
+            '展開式の詳細入力フォーム（メーカー・型番・容量/サイズ・上限予算・購入条件チップ8種＋自由入力）を追加',
+            '上限予算に対する「予算内 / 予算オーバー」自動判定と「予算オーバー優先」並び替えを実装',
+            'キーワード絞り込み、EC検索ワードのワンタップコピー、429制限時のWeb検索ワンタップOFF機能を追加',
+            '試行ログ描画処理（renderAttemptLog）の構文エラーを修正'
+          ]
+        },
+        {
+          version: '2.0.0',
+          date: '2026-12-06',
+          title: 'Gemini 3系最新モデル対応＆接続診断強化',
+          changes: [
+            '廃止された Gemini 2.5系を除外し、gemini-3.5-flash-lite / gemini-3-flash-preview 構成へ刷新',
+            '成功モデルを記憶して次回から高速化するスマートスキップ機能を追加',
+            'APIキーで利用可能なモデルを取得・ワンタップ設定できる ListModels 確認機能を追加'
+          ]
+        },
+        {
+          version: '1.0.0',
+          date: '2026-12-05',
+          title: 'カイモノ最安ナビ 初回リリース',
+          changes: [
+            '商品登録と同時の最安値・候補自動リサーチ機能を搭載',
+            '主要ECサイト一括検索、購入済みチェック＆元に戻す（Undo）、購入履歴、localStorage自動保存を実装'
+          ]
+        }
+      ];
+
       const STORAGE_KEYS = {
         ITEMS: 'kaimono_navi_items_v3',
         HISTORY: 'kaimono_navi_history_v3',
-        SETTINGS: 'kaimono_navi_settings_v3'
+        SETTINGS: 'kaimono_navi_settings_v3',
+        LAST_SEEN_VERSION: 'kaimono_navi_last_seen_version'
       };
 
       const LEGACY_API_KEY_CANDIDATES = [
@@ -527,6 +679,14 @@
       let undoTimer = null;
       let has429AlertShown = false;
 
+      let updateState = {
+        status: 'idle', // idle | checking | latest | available | local | error
+        remoteVersion: '',
+        remoteBuildDate: '',
+        message: '「更新を確認」を押すと、公開サーバー上の最新版バージョンと照合します。',
+        lastCheckedAt: ''
+      };
+
       // ============================================================
       // ユーティリティ
       // ============================================================
@@ -558,6 +718,31 @@
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
         return m + '/' + day + ' ' + hh + ':' + mm;
+      }
+
+      function compareSemver(a, b) {
+        const pa = String(a || '0').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
+        const pb = String(b || '0').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
+        const len = Math.max(pa.length, pb.length);
+        for (let i = 0; i < len; i++) {
+          const va = pa[i] || 0;
+          const vb = pb[i] || 0;
+          if (va > vb) return 1;
+          if (va < vb) return -1;
+        }
+        return 0;
+      }
+
+      function cleanUpdateQueryParam() {
+        try {
+          if (window.location && window.location.search && window.location.search.indexOf('_u=') !== -1) {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('_u');
+            window.history.replaceState(null, '', url.toString());
+          }
+        } catch (e) {
+          // ignore
+        }
       }
 
       function buildSearchQuery(item) {
@@ -726,7 +911,6 @@
           }
 
           if (foundPos !== -1) {
-            // Find enclosing '{' and '}' around foundPos
             let objStart = rawText.lastIndexOf('{', foundPos);
             if (objStart < searchFrom && objStart < candKeyIdx) objStart = foundPos;
             let depth = 0;
@@ -789,7 +973,6 @@
           let sourceTitle = '';
 
           if (useSearch) {
-            // 1. groundingSupports でこの候補のテキスト範囲・価格に直接紐づく chunk を探す（最優先）
             const supportChunkScores = new Map();
             const range = byteRanges[idx];
             const pricePlain = priceNum > 0 ? String(priceNum) : '';
@@ -851,14 +1034,12 @@
               }
             }
 
-            // 2. モデルが直接返した非検索URL（商品ページURL）がある場合
             if (!resolvedUrl && rawUrl && !isSearchResultUrl(rawUrl)) {
               resolvedUrl = rawUrl;
               sourceTitle = extractHostLabel(rawUrl, sourceDomain || shop);
               linkType = 'direct';
             }
 
-            // 3. groundingChunks 全体からショップドメイン一致するページを探す
             if (!resolvedUrl && chunks.length > 0 && targetDomains.length > 0) {
               let bestIdx = -1;
               let bestScore = 0;
@@ -880,7 +1061,6 @@
               }
             }
 
-            // 4. それでも未割当で未使用の groundingChunk があれば順番に割り当て（価格取得の参照ページ）
             if (!resolvedUrl && chunks.length > 0) {
               for (let k = 0; k < chunks.length; k++) {
                 if (!usedChunkIndices.has(k) && chunks[k] && chunks[k].url) {
@@ -992,6 +1172,271 @@
       }
 
       // ============================================================
+      // バージョン管理・更新確認・キャッシュクリア更新
+      // ============================================================
+      function renderChangelog() {
+        const container = document.getElementById('changelogListContainer');
+        const countBadge = document.getElementById('changelogCountBadge');
+        if (!container) return;
+
+        if (countBadge) {
+          countBadge.textContent = '全 ' + CHANGELOG.length + ' バージョン';
+        }
+
+        container.innerHTML = CHANGELOG.map(function (entry, idx) {
+          const isCurrent = entry.version === APP_VERSION;
+          const borderCls = isCurrent
+            ? 'border-indigo-300 bg-indigo-50/40'
+            : 'border-slate-200 bg-white';
+          const badgeHtml = isCurrent
+            ? '<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold">現在</span>'
+            : '';
+
+          const itemsHtml = (entry.changes || []).map(function (line) {
+            return '<li class="text-xs text-slate-600 leading-relaxed">' + escapeHtml(line) + '</li>';
+          }).join('');
+
+          return (
+            '<div class="p-3.5 rounded-xl border ' + borderCls + '">' +
+              '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<span class="text-xs font-extrabold text-slate-900 font-mono">v' + escapeHtml(entry.version) + '</span>' +
+                  badgeHtml +
+                '</div>' +
+                '<span class="text-[11px] font-mono text-slate-400">' + escapeHtml(entry.date) + '</span>' +
+              '</div>' +
+              '<div class="text-xs font-bold text-slate-800 mt-1">' + escapeHtml(entry.title) + '</div>' +
+              '<ul class="mt-1.5 ml-4 list-disc space-y-1">' + itemsHtml + '</ul>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderVersionUI() {
+        const headerVer = document.getElementById('headerVersionText');
+        const headerDot = document.getElementById('headerUpdateDot');
+        const headerBtn = document.getElementById('btnOpenVersion');
+        const modalVer = document.getElementById('modalCurrentVersion');
+        const modalDate = document.getElementById('modalBuildDate');
+        const pill = document.getElementById('updateStatusPill');
+        const msgEl = document.getElementById('updateCheckMessage');
+        const lastAtEl = document.getElementById('lastCheckedAtText');
+        const updateBtn = document.getElementById('btnApplyUpdateModal');
+        const checkBtn = document.getElementById('btnCheckUpdate');
+        const banner = document.getElementById('updateBanner');
+        const bannerText = document.getElementById('updateBannerText');
+
+        if (headerVer) headerVer.textContent = 'v' + APP_VERSION;
+        if (modalVer) modalVer.textContent = 'v' + APP_VERSION;
+        if (modalDate) modalDate.textContent = APP_BUILD_DATE;
+        if (msgEl) msgEl.textContent = updateState.message;
+        if (lastAtEl) {
+          lastAtEl.textContent = updateState.lastCheckedAt
+            ? ('最終確認：' + formatDate(updateState.lastCheckedAt))
+            : '最終確認：未実行';
+        }
+
+        if (checkBtn) {
+          checkBtn.disabled = updateState.status === 'checking';
+          checkBtn.textContent = updateState.status === 'checking' ? '確認中...' : '🔍 更新を確認';
+        }
+
+        if (updateState.status === 'available') {
+          if (headerDot) headerDot.classList.remove('hidden');
+          if (headerBtn) {
+            headerBtn.className = 'relative inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 transition';
+          }
+          if (pill) {
+            pill.textContent = 'v' + updateState.remoteVersion + ' あり';
+            pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200';
+          }
+          if (updateBtn) {
+            updateBtn.textContent = '🚀 v' + updateState.remoteVersion + ' に今すぐ更新';
+            updateBtn.className = 'flex-1 min-w-[130px] px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition';
+          }
+          if (banner && bannerText) {
+            bannerText.textContent = '新しいバージョン v' + updateState.remoteVersion + '（現在 v' + APP_VERSION + '）が公開されています。';
+            banner.classList.remove('hidden');
+          }
+        } else {
+          if (headerDot) headerDot.classList.add('hidden');
+          if (headerBtn) {
+            headerBtn.className = 'relative inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition';
+          }
+          if (updateBtn) {
+            updateBtn.textContent = '🔄 アプリを更新（再読込）';
+            updateBtn.className = 'flex-1 min-w-[130px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition';
+          }
+          if (banner) banner.classList.add('hidden');
+
+          if (pill) {
+            if (updateState.status === 'checking') {
+              pill.textContent = '確認中...';
+              pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700';
+            } else if (updateState.status === 'latest') {
+              pill.textContent = '最新です';
+              pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200';
+            } else if (updateState.status === 'local') {
+              pill.textContent = 'ローカル実行';
+              pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+            } else if (updateState.status === 'error') {
+              pill.textContent = '確認失敗';
+              pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700';
+            } else {
+              pill.textContent = '未確認';
+              pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700';
+            }
+          }
+        }
+      }
+
+      async function checkForAppUpdate(isManual) {
+        const proto = (window.location && window.location.protocol) || '';
+        if (proto !== 'http:' && proto !== 'https:') {
+          updateState.status = 'local';
+          updateState.lastCheckedAt = new Date().toISOString();
+          updateState.message = 'ローカルファイル（file://）で開いているため自動更新チェックは利用できません。GitHub Pages等のURL上で開くと更新を確認できます。';
+          renderVersionUI();
+          if (isManual) showToast('ローカル実行中のため更新チェックはスキップされました');
+          return;
+        }
+
+        updateState.status = 'checking';
+        updateState.message = '公開サーバー上の最新版を確認しています...';
+        renderVersionUI();
+
+        try {
+          const baseUrl = window.location.origin + window.location.pathname;
+          const fetchUrl = baseUrl + (baseUrl.indexOf('?') === -1 ? '?' : '&') + '_vcheck=' + Date.now();
+          const res = await fetch(fetchUrl, {
+            method: 'GET',
+            cache: 'no-store',
+            headers: {
+              'Cache-Control': 'no-cache, no-store, must-revalidate',
+              'Pragma': 'no-cache'
+            }
+          });
+
+          if (!res.ok) {
+            throw new Error('HTTP ' + res.status);
+          }
+
+          const htmlText = await res.text();
+          let remoteVer = '';
+          let remoteDate = '';
+
+          const metaVerMatch = htmlText.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
+          if (metaVerMatch && metaVerMatch[1]) {
+            remoteVer = metaVerMatch[1].trim();
+          } else {
+            const constVerMatch = htmlText.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+            if (constVerMatch && constVerMatch[1]) {
+              remoteVer = constVerMatch[1].trim();
+            }
+          }
+
+          const metaDateMatch = htmlText.match(/<meta\s+name=["']app-build-date["']\s+content=["']([^"']+)["']/i);
+          if (metaDateMatch && metaDateMatch[1]) {
+            remoteDate = metaDateMatch[1].trim();
+          }
+
+          updateState.lastCheckedAt = new Date().toISOString();
+
+          if (!remoteVer) {
+            updateState.status = 'latest';
+            updateState.message = 'サーバー上にバージョン情報が見つかりませんでした（現在 v' + APP_VERSION + '）。「アプリを更新」で最新版を再読込できます。';
+            renderVersionUI();
+            if (isManual) showToast('最新版の再読込は「アプリを更新」から行えます');
+            return;
+          }
+
+          updateState.remoteVersion = remoteVer;
+          updateState.remoteBuildDate = remoteDate;
+
+          const cmp = compareSemver(remoteVer, APP_VERSION);
+          if (cmp > 0) {
+            updateState.status = 'available';
+            updateState.message = '新しいバージョン v' + remoteVer + (remoteDate ? ('（' + remoteDate + '）') : '') + ' が公開されています。「今すぐ更新」を押すと最新版へ切り替わります。';
+            renderVersionUI();
+            if (isManual) {
+              showToast('新しいバージョン v' + remoteVer + ' が見つかりました！');
+            }
+          } else {
+            updateState.status = 'latest';
+            updateState.message = '現在お使いの v' + APP_VERSION + ' は最新バージョンです。';
+            renderVersionUI();
+            if (isManual) {
+              showToast('最新のバージョン（v' + APP_VERSION + '）です');
+            }
+          }
+        } catch (err) {
+          updateState.status = 'error';
+          updateState.lastCheckedAt = new Date().toISOString();
+          updateState.message = '更新確認に失敗しました（' + (err.message || '通信エラー') + '）。ネットワーク接続を確認してください。';
+          renderVersionUI();
+          if (isManual) {
+            showToast('更新確認に失敗しました');
+          }
+        }
+      }
+
+      async function applyAppUpdate() {
+        showToast('キャッシュをクリアして最新版を読み込んでいます...');
+
+        try {
+          if ('caches' in window && window.caches && typeof window.caches.keys === 'function') {
+            const keys = await window.caches.keys();
+            await Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+          }
+        } catch (e) {
+          // ignore
+        }
+
+        try {
+          if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(function (reg) { return reg.update().catch(function () {}); }));
+          }
+        } catch (e) {
+          // ignore
+        }
+
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('_u', String(Date.now()));
+          window.location.replace(url.toString());
+        } catch (e) {
+          window.location.reload();
+        }
+      }
+
+      function checkVersionJustUpdated() {
+        try {
+          const prev = localStorage.getItem(STORAGE_KEYS.LAST_SEEN_VERSION);
+          localStorage.setItem(STORAGE_KEYS.LAST_SEEN_VERSION, APP_VERSION);
+          if (prev && compareSemver(APP_VERSION, prev) > 0) {
+            showToast('カイモノ最安ナビが v' + APP_VERSION + ' に更新されました', {
+              actionLabel: '変更点を見る',
+              onAction: openVersionModal,
+              duration: 6000
+            });
+          }
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function openVersionModal() {
+        renderChangelog();
+        renderVersionUI();
+        document.getElementById('versionModal').classList.remove('hidden');
+      }
+
+      function closeVersionModal() {
+        document.getElementById('versionModal').classList.add('hidden');
+      }
+
+      // ============================================================
       // ストレージ読み書き
       // ============================================================
       function loadAllState() {
@@ -1092,7 +1537,6 @@
           }
         }
 
-        // スマートスキップは現在の Web検索ON/OFF 設定と一致する場合のみ優先する
         if (includeSmartSkip && settings.smartSkip && settings.smartSkip.model) {
           const skipSearch = Boolean(settings.smartSkip.useSearch);
           if (skipSearch === Boolean(settings.useWebSearch)) {
@@ -2455,6 +2899,23 @@
           document.getElementById('banner429').classList.add('hidden');
         });
 
+        // バージョン・更新確認モーダル＆バナー
+        document.getElementById('btnOpenVersion').addEventListener('click', openVersionModal);
+        document.getElementById('btnCloseVersionModal').addEventListener('click', closeVersionModal);
+        document.getElementById('btnCloseVersionFooter').addEventListener('click', closeVersionModal);
+        document.getElementById('versionModal').addEventListener('click', function (e) {
+          if (e.target === e.currentTarget) closeVersionModal();
+        });
+        document.getElementById('btnCheckUpdate').addEventListener('click', function () {
+          checkForAppUpdate(true);
+        });
+        document.getElementById('btnApplyUpdateModal').addEventListener('click', applyAppUpdate);
+        document.getElementById('btnApplyUpdateBanner').addEventListener('click', applyAppUpdate);
+        document.getElementById('btnOpenVersionFromBanner').addEventListener('click', openVersionModal);
+        document.getElementById('btnDismissUpdateBanner').addEventListener('click', function () {
+          document.getElementById('updateBanner').classList.add('hidden');
+        });
+
         // 編集モーダル
         document.getElementById('btnCloseEditModal').addEventListener('click', closeEditModal);
         document.getElementById('editModal').addEventListener('click', function (e) {
@@ -2506,7 +2967,6 @@
           settings.useWebSearch = Boolean(document.getElementById('toggleWebSearch').checked);
           settings.customModel = (document.getElementById('inputCustomModel').value || '').trim();
 
-          // Web検索のON/OFFやカスタムモデルが変更されたらスマートスキップをリセット
           if (prevWebSearch !== settings.useWebSearch || prevCustomModel !== settings.customModel) {
             settings.smartSkip = null;
           }
@@ -2542,14 +3002,25 @@
       }
 
       document.addEventListener('DOMContentLoaded', function () {
+        cleanUpdateQueryParam();
         loadAllState();
         if (items.length > 0) {
           selectedItemId = items[0].id;
         }
         renderConditionChips(document.getElementById('conditionChipsContainer'), selectedAddConditions);
         renderSampleChips();
+        renderChangelog();
+        renderVersionUI();
         bindEvents();
         renderAll();
+        checkVersionJustUpdated();
+
+        // 起動後に自動で公開版との更新確認を実行（HTTP/HTTPS環境のみ）
+        setTimeout(function () {
+          if (window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+            checkForAppUpdate(false);
+          }
+        }, 1200);
       });
     })();
   </script>
