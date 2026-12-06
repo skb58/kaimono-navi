@@ -61,7 +61,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">カイモノ最安ナビ</h1>
-          <p class="text-[10px] sm:text-xs text-slate-500 truncate hidden xs:block">登録するだけ・自動で最安値をリサーチ</p>
+          <p class="text-[10px] sm:text-xs text-slate-500 truncate hidden sm:block">登録するだけ・自動で最安値をリサーチ</p>
         </div>
       </div>
 
@@ -104,15 +104,15 @@
   <!-- ==================== メインコンテンツ ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6">
 
-    <!-- 接続エラー案内バナー（直近のリサーチが認証エラー等で失敗したときのみ表示） -->
+    <!-- 接続エラー案内バナー -->
     <div id="api-alert-banner" class="hidden mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-start gap-2.5 text-xs sm:text-sm text-amber-900">
         <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
         </svg>
         <div>
-          <span class="font-bold" id="api-alert-title">自動リサーチの接続にAPIキー設定が必要な可能性があります。</span>
-          <span class="text-amber-800 block sm:inline sm:ml-1" id="api-alert-desc">ローカルHTMLや外部ブラウザで開いている場合は、「API設定」から無料のGemini APIキーを設定してください。</span>
+          <span class="font-bold" id="api-alert-title">自動リサーチの接続にAPI設定が必要です。</span>
+          <span class="text-amber-800 block sm:inline sm:ml-1" id="api-alert-desc">「API設定」からGemini APIキーの登録や利用可能モデルの確認を行ってください。</span>
         </div>
       </div>
       <button type="button" id="banner-open-settings-btn"
@@ -134,7 +134,7 @@
               </svg>
             </div>
             <input id="item-name-input" type="text" required autocomplete="off"
-              placeholder="買うものを入力（例：無洗米5kg、単3充電池、ティッシュ5箱）"
+              placeholder="買うものを入力（例：象印 炊飯器、AirPods Pro、天然水2L）"
               class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm sm:text-base transition" />
           </div>
 
@@ -275,7 +275,7 @@
           </div>
           <div>
             <h2 class="text-base font-bold text-slate-900">API設定 ＆ 接続テスト</h2>
-            <p class="text-xs text-slate-500">最安値自動リサーチの接続設定と動作診断</p>
+            <p class="text-xs text-slate-500">Gemini最新モデル設定・スマートスキップ・利用可能モデル確認</p>
           </div>
         </div>
         <button id="close-settings-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer" aria-label="閉じる">
@@ -287,40 +287,76 @@
 
       <!-- ボディ -->
       <div class="flex-1 overflow-y-auto p-5 space-y-5">
-        <!-- 現在のステータス -->
-        <div id="settings-status-card" class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span id="settings-modal-dot" class="w-3 h-3 rounded-full bg-slate-400 shrink-0"></span>
-            <div class="min-w-0">
-              <div id="settings-status-label" class="text-xs sm:text-sm font-bold text-slate-800">接続状態：未確認</div>
-              <div id="settings-status-sub" class="text-[11px] text-slate-500 truncate">接続テストを実行すると利用可能なモデルを診断します</div>
+        <!-- 現在のステータス & スマートスキップ表示 -->
+        <div id="settings-status-card" class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="settings-modal-dot" class="w-3 h-3 rounded-full bg-slate-400 shrink-0"></span>
+              <div class="min-w-0">
+                <div id="settings-status-label" class="text-xs sm:text-sm font-bold text-slate-800">接続状態：未確認</div>
+                <div id="settings-status-sub" class="text-[11px] text-slate-500 truncate">接続テストを実行すると最適なモデルを記憶します</div>
+              </div>
             </div>
+          </div>
+          <!-- スマートスキップ記憶バッジ -->
+          <div id="smart-skip-info" class="hidden pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-emerald-700 font-semibold truncate" id="smart-skip-label">⚡ 次回優先記憶: —</span>
+            <button type="button" id="reset-smart-skip-btn" class="text-slate-500 hover:text-rose-600 underline shrink-0 cursor-pointer">記憶をリセット</button>
           </div>
         </div>
 
-        <!-- Gemini APIキー設定フォーム -->
+        <!-- Gemini APIキー＆モデル設定フォーム -->
         <form id="api-settings-form" class="space-y-4">
+          <!-- APIキー -->
           <div>
             <label for="api-key-input" class="block text-xs font-bold text-slate-700 mb-1.5">
-              Gemini API キー（ローカル実行・外部ブラウザ実行時は必須）
+              Gemini API キー（GitHub Pages・ローカル実行時は必須）
             </label>
-            <div class="flex gap-2">
-              <div class="relative flex-1">
-                <input id="api-key-input" type="password" autocomplete="off" spellcheck="false"
-                  placeholder="AIzaSy...（Canvasプレビュー内は空欄のままでも可）"
-                  class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-mono transition" />
-                <button type="button" id="toggle-api-key-vis-btn" title="表示/非表示を切り替え"
-                  class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-700 transition cursor-pointer">
-                  <svg id="eye-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                </button>
+            <div class="relative">
+              <input id="api-key-input" type="password" autocomplete="off" spellcheck="false"
+                placeholder="AIzaSy...（プレビュー環境内は空欄のままでも可）"
+                class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-mono transition" />
+              <button type="button" id="toggle-api-key-vis-btn" title="表示/非表示を切り替え"
+                class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-700 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+              キーはこのブラウザの <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">localStorage</code> のみに保存されます。
+            </p>
+          </div>
+
+          <!-- カスタム優先モデル名 -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="custom-model-input" class="block text-xs font-bold text-slate-700">
+                カスタム優先モデル名（任意）
+              </label>
+              <button type="button" id="fetch-models-btn"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                </svg>
+                <span id="fetch-models-btn-text">利用可能なモデルを確認</span>
+              </button>
+            </div>
+            <input id="custom-model-input" type="text" autocomplete="off" spellcheck="false"
+              placeholder="空欄でデフォルト（gemini-3.5-flash-lite → gemini-3-flash-preview）"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-xs sm:text-sm font-mono transition" />
+
+            <!-- ListModels 結果一覧エリア -->
+            <div id="available-models-box" class="hidden mt-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
+                <span id="available-models-title">利用可能な Gemini モデル（タップで優先セット）</span>
+                <button type="button" id="close-models-box-btn" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
+              </div>
+              <div id="available-models-list" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
+                <!-- JSで動的描画 -->
               </div>
             </div>
-            <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-              キーはこのブラウザの <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">localStorage</code> のみに保存され、GoogleのAPI以外へは送信されません。
-            </p>
           </div>
 
           <!-- Web検索グラウンディングON/OFFトグル -->
@@ -353,11 +389,11 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-xs sm:text-sm font-bold text-slate-800">API接続テスト＆フォールバック診断</h3>
-              <p class="text-[11px] text-slate-500">各モデル・モードを順番にテストし、結果とHTTPステータスを表示します</p>
+              <p class="text-[11px] text-slate-500">最新モデル構成を順番にテストし、成功モデルを記憶します</p>
             </div>
             <button type="button" id="run-connection-test-btn"
               class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 shrink-0 cursor-pointer">
-              <svg id="test-btn-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
               </svg>
               <span id="test-btn-text">接続テストを実行</span>
@@ -419,7 +455,7 @@
         <!-- JSで描画 -->
       </div>
 
-      <!-- フッター（一括クリア確認付き） -->
+      <!-- フッター -->
       <div id="history-modal-footer" class="px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
         <span id="history-summary-text" class="text-xs text-slate-500 font-medium"></span>
         <div id="clear-history-controls" class="flex items-center gap-2">
@@ -444,21 +480,18 @@
 
   <script>
     /**
-     * カイモノ最安ナビ - メインアプリケーションスクリプト（接続診断＆フォールバック強化版）
-     * --------------------------------------------------------------------------------
-     * 1. Canvas環境用空定数 `const apiKey = "";` を維持しつつ、ユーザーが設定モーダルで
-     *    保存した Gemini API キーがあれば優先利用します。
-     * 2. Web検索グラウンディング (`tools: [{ google_search: {} }]`) 使用時は
-     *    `responseMimeType: "application/json"` を一切付与せずHTTP 400を回避します。
-     * 3. 以下の順序で自動フォールバックし、取得方式（Web検索 / 相場推定）を明示します：
-     *    ① gemini-2.5-flash-preview-09-2025 + google_search
-     *    ② gemini-2.5-flash + google_search
-     *    ③ gemini-2.5-flash-preview-09-2025 (JSONモード・相場推定)
-     *    ④ gemini-2.5-flash (JSONモード・相場推定)
-     *    ⑤ gemini-3-flash-preview (予備フォールバック)
+     * カイモノ最安ナビ - メインアプリケーションスクリプト（Gemini 3.5 / 3系対応・スマートスキップ搭載）
+     * -------------------------------------------------------------------------------------------
+     * 1. 廃止された Gemini 2.5系を完全削除し、以下の最新モデル構成で自動フォールバックします：
+     *    ① gemini-3.5-flash-lite（Web検索グラウンディング：responseMimeTypeなし）
+     *    ② gemini-3-flash-preview（Web検索グラウンディング：responseMimeTypeなし）
+     *    ③ gemini-3.5-flash-lite（相場推定JSON：responseMimeType: application/json）
+     *    ④ gemini-3-flash-preview（相場推定JSON：responseMimeType: application/json）
+     * 2. スマートスキップ機能：成功したモデル・モードを localStorage に記憶し、次回以降は最優先で試行します。
+     * 3. ListModels API 連携：現在のAPIキーで利用可能なモデル一覧を取得し、ワンタップで優先設定できます。
      */
 
-    // Canvas環境用の空定数（プレビュー実行時にランタイムがキーを自動注入する用）
+    // プレビュー環境用のデフォルト空定数（ユーザーが設定したAPIキーがある場合はそちらを優先）
     const apiKey = "";
 
     // =========================================================
@@ -468,16 +501,15 @@
       ITEMS: 'kaimono_saiyasu_items_v2',
       HISTORY: 'kaimono_saiyasu_history_v2',
       SORT: 'kaimono_saiyasu_sort_v2',
-      SETTINGS: 'kaimono_saiyasu_settings_v2',
-      LEGACY_ITEMS: 'kaimono_saiyasu_items_v1',
-      LEGACY_HISTORY: 'kaimono_saiyasu_history_v1',
+      SETTINGS: 'kaimono_saiyasu_settings_v3',
+      LEGACY_SETTINGS: 'kaimono_saiyasu_settings_v2',
     };
 
     const QUICK_SUGGESTIONS = [
-      { name: 'ティッシュ 5箱パック', qty: 1, memo: 'エリエールやスコッティ等' },
+      { name: '象印 炊飯器', qty: 1, memo: '5.5合 IH式' },
+      { name: 'AirPods Pro', qty: 1, memo: 'USB-C対応モデル' },
+      { name: 'サントリー天然水 2L×6本', qty: 1, memo: 'ケース買い' },
       { name: '単3充電池 エネループ', qty: 1, memo: '4本パック' },
-      { name: '無洗米 5kg', qty: 1, memo: '国産ブランド米' },
-      { name: '食器用洗剤 詰め替え', qty: 1, memo: 'キュキュット・ジョイ特大' },
       { name: 'アタックZERO 詰め替え', qty: 1, memo: '超特大サイズ' },
     ];
 
@@ -491,6 +523,9 @@
       settings: {
         userApiKey: '',
         enableGrounding: true,
+        customModel: '',
+        // 成功実績のあるモデル・モードを記憶（スマートスキップ用）
+        lastSuccessPlan: null, // { model: string, useSearch: boolean }
       },
       apiStatus: {
         state: 'unknown', // unknown | ok | error
@@ -532,9 +567,19 @@
       settingsModalDot: document.getElementById('settings-modal-dot'),
       settingsStatusLabel: document.getElementById('settings-status-label'),
       settingsStatusSub: document.getElementById('settings-status-sub'),
+      smartSkipInfo: document.getElementById('smart-skip-info'),
+      smartSkipLabel: document.getElementById('smart-skip-label'),
+      resetSmartSkipBtn: document.getElementById('reset-smart-skip-btn'),
       apiSettingsForm: document.getElementById('api-settings-form'),
       apiKeyInput: document.getElementById('api-key-input'),
       toggleApiKeyVisBtn: document.getElementById('toggle-api-key-vis-btn'),
+      customModelInput: document.getElementById('custom-model-input'),
+      fetchModelsBtn: document.getElementById('fetch-models-btn'),
+      fetchModelsBtnText: document.getElementById('fetch-models-btn-text'),
+      availableModelsBox: document.getElementById('available-models-box'),
+      availableModelsTitle: document.getElementById('available-models-title'),
+      availableModelsList: document.getElementById('available-models-list'),
+      closeModelsBoxBtn: document.getElementById('close-models-box-btn'),
       groundingToggle: document.getElementById('grounding-toggle'),
       clearApiKeyBtn: document.getElementById('clear-api-key-btn'),
       runConnectionTestBtn: document.getElementById('run-connection-test-btn'),
@@ -588,13 +633,11 @@
       return `${m}/${day} ${h}:${min}`;
     }
 
-    /** 現在使用すべきAPIキーを返す（ユーザー設定キーがあれば優先、なければCanvas用空定数） */
     function getActiveApiKey() {
       const userKey = (state.settings.userApiKey || '').trim();
       return userKey || apiKey;
     }
 
-    /** URLが安全な http(s) URL かチェック */
     function isSafeHttpUrl(url) {
       if (!url || typeof url !== 'string') return false;
       try {
@@ -605,7 +648,6 @@
       }
     }
 
-    /** ショップ名と検索キーワードから確実なEC検索URLを生成 */
     function buildShopUrl(shopName, queryText) {
       const q = (queryText || '').trim();
       const encoded = encodeURIComponent(q);
@@ -644,12 +686,10 @@
       return `https://www.google.com/search?q=${encodeURIComponent((shopName ? shopName + ' ' : '') + q)}`;
     }
 
-    /** メーカー公式・商品説明ページ検索用の外部リンク */
     function buildProductInfoUrl(productName) {
       return `https://www.google.com/search?q=${encodeURIComponent((productName || '') + ' 公式 商品説明 仕様')}`;
     }
 
-    /** ショップ名に応じたバッジ色クラス */
     function getShopBadgeClasses(shopName) {
       const s = (shopName || '').toLowerCase();
       if (s.includes('amazon') || s.includes('アマゾン')) return 'bg-amber-50 text-amber-800 border-amber-200';
@@ -660,7 +700,6 @@
       return 'bg-indigo-50 text-indigo-700 border-indigo-200';
     }
 
-    /** 有効単価（手動優先、なければ自動最安値） */
     function getEffectiveUnitPrice(item) {
       if (typeof item.manualPrice === 'number' && Number.isFinite(item.manualPrice) && item.manualPrice >= 0) {
         return item.manualPrice;
@@ -675,7 +714,6 @@
       return window.innerWidth >= 1024;
     }
 
-    /** HTTPステータスやエラー詳細から日本語の分かりやすい原因メッセージを生成 */
     function classifyApiError(attempts) {
       if (!attempts || attempts.length === 0) {
         return {
@@ -691,7 +729,7 @@
       if (codes.includes(401) || codes.includes(403) || allMsg.includes('api key') || allMsg.includes('api_key') || allMsg.includes('unregistered callers') || allMsg.includes('permission')) {
         return {
           summary: 'APIキー未設定または無効（HTTP 400/403）',
-          hint: 'ローカルHTMLや通常ブラウザで開いている場合、無料のGemini APIキー設定が必要です。「API設定」からキーを保存してください。',
+          hint: '「API設定」から無料のGemini APIキーを設定・保存してください。',
           needsKeyConfig: true,
         };
       }
@@ -704,15 +742,15 @@
       }
       if (codes.every(c => c === 404)) {
         return {
-          summary: '利用可能なモデルが見つかりませんでした（HTTP 404）',
-          hint: '設定したAPIキーまたは実行環境で指定モデルが利用できません。「API設定」の接続テストで詳細を確認してください。',
+          summary: '指定モデルが利用できません（HTTP 404）',
+          hint: '「API設定」→「利用可能なモデルを確認」から、お使いのAPIキーで使えるモデルを選択してください。',
           needsKeyConfig: true,
         };
       }
       if (codes.includes(400)) {
         return {
           summary: 'リクエストエラーまたはAPIキー不備（HTTP 400）',
-          hint: 'APIキーが未設定、または形式が正しくない可能性があります。「API設定」でキーと接続テストを確認してください。',
+          hint: '「API設定」でAPIキーと接続テストを確認してください。',
           needsKeyConfig: true,
         };
       }
@@ -746,10 +784,10 @@
 
     function loadState() {
       try {
-        const rawItems = localStorage.getItem(STORAGE_KEYS.ITEMS) || localStorage.getItem(STORAGE_KEYS.LEGACY_ITEMS);
-        const rawHistory = localStorage.getItem(STORAGE_KEYS.HISTORY) || localStorage.getItem(STORAGE_KEYS.LEGACY_HISTORY);
+        const rawItems = localStorage.getItem(STORAGE_KEYS.ITEMS);
+        const rawHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
         const rawSort = localStorage.getItem(STORAGE_KEYS.SORT);
-        const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS) || localStorage.getItem(STORAGE_KEYS.LEGACY_SETTINGS);
 
         if (rawItems) {
           const parsed = JSON.parse(rawItems);
@@ -772,6 +810,13 @@
           if (parsedS && typeof parsedS === 'object') {
             state.settings.userApiKey = typeof parsedS.userApiKey === 'string' ? parsedS.userApiKey : '';
             state.settings.enableGrounding = typeof parsedS.enableGrounding === 'boolean' ? parsedS.enableGrounding : true;
+            state.settings.customModel = typeof parsedS.customModel === 'string' ? parsedS.customModel : '';
+            if (parsedS.lastSuccessPlan && parsedS.lastSuccessPlan.model) {
+              // 旧2.5系が記憶されていた場合は自動破棄
+              if (!parsedS.lastSuccessPlan.model.includes('2.5')) {
+                state.settings.lastSuccessPlan = parsedS.lastSuccessPlan;
+              }
+            }
           }
         }
       } catch (e) {
@@ -781,47 +826,58 @@
     }
 
     // =========================================================
-    // 4. Gemini API 堅牢フォールバック＆最安値自動リサーチ
+    // 4. Gemini API 最新モデル構成・スマートスキップ・ListModels
     // =========================================================
 
     /**
-     * フォールバック実行計画（指定順序を厳守）
-     * ① gemini-2.5-flash-preview-09-2025 + google_search (JSONモード指定なし)
-     * ② gemini-2.5-flash + google_search (JSONモード指定なし)
-     * ③ gemini-2.5-flash-preview-09-2025 (ツールなし + responseMimeType: application/json)
-     * ④ gemini-2.5-flash (ツールなし + responseMimeType: application/json)
-     * ⑤ gemini-3-flash-preview (環境差異用の予備フォールバック)
+     * フォールバック実行計画を構築
+     * 1. カスタム優先モデル（設定されている場合）
+     * 2. デフォルト最新モデル構成：
+     *    - gemini-3.5-flash-lite（Web検索）
+     *    - gemini-3-flash-preview（Web検索）
+     *    - gemini-3.5-flash-lite（相場推定JSON）
+     *    - gemini-3-flash-preview（相場推定JSON）
+     * 3. useSmartSkip=true の場合、前回成功したモデル・モードを最優先（先頭）へ移動
      */
-    function getResearchPlans(enableGrounding) {
+    function getResearchPlans(enableGrounding, useSmartSkip = true) {
       const plans = [];
-      if (enableGrounding) {
-        plans.push({
-          model: 'gemini-2.5-flash-preview-09-2025',
-          useSearch: true,
-          label: 'gemini-2.5-flash-preview-09-2025 (Web検索)',
-        });
-        plans.push({
-          model: 'gemini-2.5-flash',
-          useSearch: true,
-          label: 'gemini-2.5-flash (Web検索)',
-        });
+      const custom = (state.settings.customModel || '').trim().replace(/^models\//, '');
+
+      const addUnique = (model, useSearch, tag = '') => {
+        if (!model) return;
+        const exists = plans.some(p => p.model === model && p.useSearch === useSearch);
+        if (!exists) {
+          const modeLabel = useSearch ? 'Web検索' : '相場推定JSON';
+          plans.push({
+            model,
+            useSearch,
+            label: `${model} (${modeLabel}${tag ? '・' + tag : ''})`,
+          });
+        }
+      };
+
+      // スマートスキップ：成功実績モデルを最優先に配置（ただしグラウンディングOFF設定時はWeb検索プランをスキップ）
+      if (useSmartSkip && state.settings.lastSuccessPlan?.model) {
+        const sp = state.settings.lastSuccessPlan;
+        if (!sp.useSearch || enableGrounding) {
+          addUnique(sp.model, sp.useSearch, '記憶優先');
+        }
       }
-      plans.push({
-        model: 'gemini-2.5-flash-preview-09-2025',
-        useSearch: false,
-        label: 'gemini-2.5-flash-preview-09-2025 (相場推定JSON)',
-      });
-      plans.push({
-        model: 'gemini-2.5-flash',
-        useSearch: false,
-        label: 'gemini-2.5-flash (相場推定JSON)',
-      });
-      // プレビュー環境で2.5系が未対応の場合の予備フォールバック
-      plans.push({
-        model: 'gemini-3-flash-preview',
-        useSearch: false,
-        label: 'gemini-3-flash-preview (予備JSON)',
-      });
+
+      // カスタム優先モデルが指定されている場合
+      if (custom) {
+        if (enableGrounding) addUnique(custom, true, 'カスタム');
+        addUnique(custom, false, 'カスタム');
+      }
+
+      // 標準の最新モデル構成（1→2→3→4）
+      if (enableGrounding) {
+        addUnique('gemini-3.5-flash-lite', true);
+        addUnique('gemini-3-flash-preview', true);
+      }
+      addUnique('gemini-3.5-flash-lite', false);
+      addUnique('gemini-3-flash-preview', false);
+
       return plans;
     }
 
@@ -830,7 +886,7 @@
      */
     async function callGeminiSingleAttempt(model, payload, maxRetries = 1) {
       const activeKey = getActiveApiKey();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(activeKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(activeKey)}`;
 
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -849,7 +905,6 @@
           }
 
           const errMsg = data?.error?.message || `HTTP ${res.status}`;
-          // 429 または 5xx のみリトライ。400/401/403/404は即座に次のフォールバックへ進む
           const retryable = res.status === 429 || res.status >= 500;
           if (!retryable || attempt === maxRetries) {
             return { ok: false, status: res.status, error: errMsg, elapsedMs };
@@ -866,18 +921,74 @@
       return { ok: false, status: 0, error: 'Retry exhausted', elapsedMs: 0 };
     }
 
+    /**
+     * ListModels API を呼び出し、現在のAPIキーで generateContent 対応の Gemini モデル一覧を取得
+     */
+    async function fetchAvailableModels() {
+      const typedKey = dom.apiKeyInput.value.trim();
+      if (typedKey) {
+        state.settings.userApiKey = typedKey;
+        saveState();
+      }
+      const activeKey = getActiveApiKey();
+
+      dom.fetchModelsBtn.disabled = true;
+      dom.fetchModelsBtnText.textContent = '取得中...';
+      dom.availableModelsBox.classList.remove('hidden');
+      dom.availableModelsList.innerHTML = `<span class="text-xs text-slate-500">モデル一覧を取得しています...</span>`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(activeKey)}`;
+        const res = await fetch(url);
+        const data = await res.json().catch(() => null);
+
+        if (!res.ok) {
+          const msg = data?.error?.message || `HTTP ${res.status}`;
+          dom.availableModelsList.innerHTML = `<div class="text-xs text-rose-700 font-mono break-all">取得失敗 (HTTP ${res.status}): ${escapeHtml(msg)}</div>`;
+          return;
+        }
+
+        const models = (data?.models || [])
+          .filter(m => {
+            const name = (m.name || '').toLowerCase();
+            const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+            return name.includes('gemini') && methods.includes('generateContent');
+          })
+          .map(m => ({
+            id: (m.name || '').replace(/^models\//, ''),
+            displayName: m.displayName || m.name,
+          }));
+
+        if (models.length === 0) {
+          dom.availableModelsList.innerHTML = `<span class="text-xs text-slate-500">generateContent 対応の Gemini モデルが見つかりませんでした。</span>`;
+          return;
+        }
+
+        dom.availableModelsTitle.textContent = `利用可能な Gemini モデル (${models.length}件・タップで優先セット)`;
+        dom.availableModelsList.innerHTML = models.map(m => `
+          <button type="button" data-pick-model="${escapeHtml(m.id)}"
+            class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-indigo-800 text-[11px] font-mono font-semibold transition cursor-pointer shadow-2xs">
+            ${escapeHtml(m.id)}
+          </button>
+        `).join('');
+      } catch (err) {
+        dom.availableModelsList.innerHTML = `<div class="text-xs text-rose-700 font-mono">通信エラー: ${escapeHtml(err?.message || 'Failed to fetch')}</div>`;
+      } finally {
+        dom.fetchModelsBtn.disabled = false;
+        dom.fetchModelsBtnText.textContent = '利用可能なモデルを確認';
+      }
+    }
+
     /** テキストからJSONオブジェクトを堅牢に抽出・パース */
     function extractJsonFromText(text) {
       if (!text || typeof text !== 'string') return null;
       let cleaned = text.trim();
 
-      // コードフェンス除去
       const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
       if (fenceMatch && fenceMatch[1]) {
         cleaned = fenceMatch[1].trim();
       }
 
-      // 最初の { から最後の } を切り出し
       const firstBrace = cleaned.indexOf('{');
       const lastBrace = cleaned.lastIndexOf('}');
       if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
@@ -887,7 +998,6 @@
       try {
         return JSON.parse(cleaned);
       } catch (e) {
-        // 末尾カンマ等の軽微な構文ゆらぎを補正して再試行
         try {
           const relaxed = cleaned.replace(/,\s*([}\]])/g, '$1');
           return JSON.parse(relaxed);
@@ -897,7 +1007,7 @@
       }
     }
 
-    /** groundingMetadata から実URLリストを抽出 */
+    /** groundingMetadata から実URLとサイトタイトルを抽出 */
     function extractGroundingSources(candidate) {
       const meta = candidate?.groundingMetadata;
       if (!meta) return [];
@@ -919,12 +1029,10 @@
       }));
     }
 
-    /** ショップ名・商品名にマッチする実URLを groundingSources から探す */
     function matchDirectUrlFromSources(shopName, title, sources) {
       if (!sources || sources.length === 0) return '';
       const shopLower = (shopName || '').toLowerCase();
 
-      // ドメイン・タイトルのヒント対応表
       const shopKeywords = [];
       if (shopLower.includes('amazon') || shopLower.includes('アマゾン')) shopKeywords.push('amazon.co.jp', 'amazon');
       if (shopLower.includes('楽天') || shopLower.includes('rakuten')) shopKeywords.push('rakuten.co.jp', '楽天');
@@ -943,7 +1051,6 @@
         if (hit) return hit.uri;
       }
 
-      // ショップ名そのもので一致する参照元があれば採用
       if (shopLower.length >= 2) {
         const directHit = sources.find(s => `${s.uri} ${s.title}`.toLowerCase().includes(shopLower));
         if (directHit) return directHit.uri;
@@ -952,7 +1059,6 @@
       return '';
     }
 
-    /** AI応答を正規化して候補リスト（最安値順）へ整形 */
     function normalizeResearchData(rawData, fallbackQuery, groundingSources = []) {
       const rawCandidates = Array.isArray(rawData?.candidates) ? rawData.candidates : [];
       const cleaned = rawCandidates
@@ -967,7 +1073,6 @@
           const shop = String(c.shop || 'Amazon').trim();
           const searchQuery = String(c.searchQuery || title).trim();
 
-          // AIが返したURLまたは groundingChunks から一致する実URLを取得
           const candidateUrl = isSafeHttpUrl(c.url)
             ? c.url
             : matchDirectUrlFromSources(shop, title, groundingSources);
@@ -998,7 +1103,7 @@
     }
 
     /**
-     * 商品の最安値と候補3〜5件を段階的フォールバックでリサーチする
+     * 商品の最安値と候補3〜5件をリサーチする（スマートスキップ＋最新モデルフォールバック）
      */
     async function researchItemPrice(itemId) {
       const target = state.items.find(i => i.id === itemId);
@@ -1040,23 +1145,23 @@ JSONフォーマット:
   ]
 }`;
 
-      const plans = getResearchPlans(state.settings.enableGrounding);
+      const plans = getResearchPlans(state.settings.enableGrounding, true);
       const attemptLog = [];
       let finalResult = null;
-      let usedMode = 'estimate'; // 'web' | 'estimate'
+      let usedMode = 'estimate';
       let usedModelLabel = '';
+      let succeededPlan = null;
 
       for (const plan of plans) {
         let payload;
         if (plan.useSearch) {
-          // 重要：google_search 使用時は responseMimeType を絶対に指定しない（HTTP 400回避）
+          // Web検索グラウンディング時は responseMimeType を指定しない
           payload = {
             contents: [{ parts: [{ text: userPrompt }] }],
             tools: [{ google_search: {} }],
             systemInstruction: { parts: [{ text: systemPrompt }] },
           };
         } else {
-          // ツールなしJSONモード（構造化スキーマで確実にJSON取得）
           payload = {
             contents: [{ parts: [{ text: userPrompt }] }],
             systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -1097,7 +1202,6 @@ JSONフォーマット:
             error: res.error,
             elapsedMs: res.elapsedMs,
           });
-          // APIキー認証エラー（401/403）やキー未設定の400は他モデルでも失敗する可能性が高いが、念のため後続確認
           continue;
         }
 
@@ -1111,6 +1215,7 @@ JSONフォーマット:
           finalResult = normalized;
           usedMode = plan.useSearch ? 'web' : 'estimate';
           usedModelLabel = plan.label;
+          succeededPlan = { model: plan.model, useSearch: plan.useSearch };
           attemptLog.push({
             label: plan.label,
             status: res.status,
@@ -1128,11 +1233,15 @@ JSONフォーマット:
         }
       }
 
-      // 結果反映（リサーチ中にアイテムが削除・購入済みになっていないか確認）
       state.activeFetches.delete(itemId);
       const currentTarget = state.items.find(i => i.id === itemId);
 
       if (finalResult) {
+        // 成功モデルを記憶（スマートスキップ）
+        if (succeededPlan) {
+          state.settings.lastSuccessPlan = succeededPlan;
+        }
+
         state.apiStatus = {
           state: 'ok',
           label: usedMode === 'web' ? '接続正常（Web検索）' : '接続正常（相場推定）',
@@ -1148,7 +1257,7 @@ JSONフォーマット:
           currentTarget.candidates = finalResult.candidates;
           currentTarget.researchNote = finalResult.researchNote;
           currentTarget.sources = finalResult.sources;
-          currentTarget.researchMode = usedMode; // 'web' | 'estimate'
+          currentTarget.researchMode = usedMode;
           currentTarget.usedModel = usedModelLabel;
           currentTarget.updatedAt = Date.now();
           currentTarget.errorSummary = '';
@@ -1181,23 +1290,24 @@ JSONフォーマット:
 
     /**
      * 設定モーダル内の「接続テストを実行」ハンドラ
-     * 各モデル・モードの成否・HTTPステータス・応答時間をその場で診断表示する
+     * 全ステップを順番にテストし、最初に成功したモデル・モードをスマートスキップに記憶する
      */
     async function runConnectionTest() {
-      // フォームに入力中の値をテスト前に反映（未保存のままテストしても動くように）
       const typedKey = dom.apiKeyInput.value.trim();
+      const typedModel = dom.customModelInput.value.trim().replace(/^models\//, '');
       state.settings.userApiKey = typedKey;
+      state.settings.customModel = typedModel;
       state.settings.enableGrounding = dom.groundingToggle.checked;
       saveState();
 
       dom.runConnectionTestBtn.disabled = true;
       dom.testBtnText.textContent = '診断中...';
       dom.connectionTestResults.classList.remove('hidden');
-      dom.connectionTestResults.innerHTML = `<div class="text-slate-300">診断を開始しています（使用キー: ${typedKey ? 'ユーザー設定キー' : 'Canvas環境キー/未設定'}）...</div>`;
+      dom.connectionTestResults.innerHTML = `<div class="text-slate-300">診断を開始しています（使用キー: ${typedKey ? 'ユーザー設定キー' : 'デフォルト環境キー/未設定'}）...</div>`;
 
-      const plans = getResearchPlans(state.settings.enableGrounding);
+      // テスト時は記憶優先に偏らず、設定された全ステップを順番に確認する
+      const plans = getResearchPlans(state.settings.enableGrounding, false);
       const testLogs = [];
-      let anySuccess = false;
       let firstSuccessPlan = null;
 
       for (let idx = 0; idx < plans.length; idx++) {
@@ -1215,36 +1325,40 @@ JSONフォーマット:
             };
 
         const res = await callGeminiSingleAttempt(plan.model, testPayload, 0);
-        const entry = {
+        testLogs.push({
           step: idx + 1,
           label: plan.label,
           ok: res.ok,
           status: res.status,
           error: res.error || '',
           elapsedMs: res.elapsedMs,
-        };
-        testLogs.push(entry);
+        });
 
-        if (res.ok && !anySuccess) {
-          anySuccess = true;
+        if (res.ok && !firstSuccessPlan) {
           firstSuccessPlan = plan;
         }
 
-        // 途中経過をリアルタイム描画
         renderConnectionTestLogs(testLogs, idx < plans.length - 1);
       }
 
       renderConnectionTestLogs(testLogs, false);
 
-      if (anySuccess) {
+      if (firstSuccessPlan) {
+        // 成功した最優先モデルをスマートスキップに記憶
+        state.settings.lastSuccessPlan = {
+          model: firstSuccessPlan.model,
+          useSearch: firstSuccessPlan.useSearch,
+        };
+        saveState();
+
         state.apiStatus = {
           state: 'ok',
           label: firstSuccessPlan.useSearch ? '接続OK（Web検索利用可）' : '接続OK（相場推定利用可）',
-          detail: `優先利用モデル: ${firstSuccessPlan.label}`,
+          detail: `優先記憶モデル: ${firstSuccessPlan.label}`,
           lastModel: firstSuccessPlan.label,
         };
         hideApiAlertBanner();
-        showSimpleToast('接続テストに成功しました！自動リサーチが利用できます');
+        showSimpleToast(`接続成功！「${firstSuccessPlan.model}」を次回優先モデルに記憶しました`);
       } else {
         const diagnosed = classifyApiError(testLogs);
         state.apiStatus = {
@@ -1265,7 +1379,7 @@ JSONフォーマット:
         <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-slate-800 last:border-b-0 last:pb-0">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${l.ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${l.ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
                 ${l.ok ? '成功' : '失敗'}
               </span>
               <span class="text-slate-200 font-semibold break-all">${escapeHtml(l.label)}</span>
@@ -1274,7 +1388,7 @@ JSONフォーマット:
           </div>
           <span class="text-[10px] text-slate-400 shrink-0">${l.elapsedMs}ms</span>
         </div>
-      `).join('') + (isRunning ? `<div class="text-indigo-300 animate-pulse pt-1">次のフォールバック候補を確認中...</div>` : '');
+      `).join('') + (isRunning ? `<div class="text-indigo-300 animate-pulse pt-1">次のモデルを確認中...</div>` : '');
     }
 
     // =========================================================
@@ -1297,6 +1411,7 @@ JSONフォーマット:
         lowestPrice: null,
         lowestShop: '',
         manualPrice: null,
+        manualShop: '',
         candidates: [],
         researchNote: '',
         sources: [],
@@ -1388,7 +1503,7 @@ JSONフォーマット:
       renderAll();
     }
 
-    function saveManualEdit(itemId, manualPriceStr, memoStr) {
+    function saveManualEdit(itemId, manualPriceStr, manualShopStr, memoStr) {
       const item = state.items.find(i => i.id === itemId);
       if (!item) return;
       const trimmedPrice = String(manualPriceStr || '').trim();
@@ -1400,11 +1515,12 @@ JSONフォーマット:
           item.manualPrice = parsed;
         }
       }
+      item.manualShop = String(manualShopStr || '').trim();
       item.memo = String(memoStr || '').trim();
       state.editingManualId = null;
       saveState();
       renderAll();
-      showSimpleToast('価格・メモを更新しました');
+      showSimpleToast('価格・ショップ・メモを更新しました');
     }
 
     function restoreFromHistory(itemId) {
@@ -1493,7 +1609,7 @@ JSONフォーマット:
     function updateApiStatusIndicators() {
       const hasUserKey = Boolean((state.settings.userApiKey || '').trim());
       let dotColor = 'bg-slate-400';
-      let labelText = hasUserKey ? 'ユーザーAPIキー設定済み（未テスト）' : '自動接続モード（未テスト）';
+      let labelText = hasUserKey ? 'ユーザーAPIキー設定済み' : '自動接続モード（未テスト）';
       let subText = state.settings.enableGrounding
         ? 'Web検索グラウンディング ON（失敗時は相場推定へ自動切替）'
         : 'Web検索グラウンディング OFF（相場推定モード）';
@@ -1514,6 +1630,15 @@ JSONフォーマット:
       dom.settingsModalDot.className = `w-3 h-3 rounded-full shrink-0 ${dotColor}`;
       dom.settingsStatusLabel.textContent = labelText;
       dom.settingsStatusSub.textContent = subText;
+
+      // スマートスキップ記憶情報の表示
+      if (state.settings.lastSuccessPlan?.model) {
+        const sp = state.settings.lastSuccessPlan;
+        dom.smartSkipLabel.textContent = `⚡ 次回優先記憶: ${sp.model} (${sp.useSearch ? 'Web検索' : '相場推定'})`;
+        dom.smartSkipInfo.classList.remove('hidden');
+      } else {
+        dom.smartSkipInfo.classList.add('hidden');
+      }
     }
 
     function renderQuickChips() {
@@ -1553,8 +1678,11 @@ JSONフォーマット:
       }
     }
 
-    /** 取得モードバッジ（Web検索 / 相場推定） */
-    function buildModeBadgeHtml(mode) {
+    /** 取得モードバッジ（Web検索 / 相場推定 / 手動） */
+    function buildModeBadgeHtml(mode, isManual = false) {
+      if (isManual) {
+        return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-1.5 py-0.5 rounded-md">✏️ 手動</span>`;
+      }
       if (mode === 'web') {
         return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.5 rounded-md">🌐 Web検索</span>`;
       }
@@ -1603,15 +1731,19 @@ JSONフォーマット:
             </div>
           `;
         } else if (unitPrice !== null) {
-          const shopLabel = isManual ? '手動設定価格' : (item.lowestShop || '最安ショップ');
-          const shopBadgeClass = isManual ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : getShopBadgeClasses(shopLabel);
+          const shopLabel = isManual
+            ? (item.manualShop || '手動設定')
+            : (item.lowestShop || '最安ショップ');
+          const shopBadgeClass = isManual && !item.manualShop
+            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+            : getShopBadgeClasses(shopLabel);
 
           statusHtml = `
             <div class="flex items-center flex-wrap gap-1.5 mt-1.5">
               <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold ${shopBadgeClass}">
                 ${escapeHtml(shopLabel)}
               </span>
-              ${buildModeBadgeHtml(item.researchMode)}
+              ${buildModeBadgeHtml(item.researchMode, isManual)}
               ${candidateCount > 0 ? `<span class="text-[11px] text-slate-500 font-medium">候補 ${candidateCount}件</span>` : ''}
             </div>
           `;
@@ -1648,7 +1780,7 @@ JSONフォーマット:
               ? 'border-indigo-500 ring-2 ring-indigo-100 shadow-md'
               : 'border-slate-200/90 hover:border-indigo-300 hover:shadow-sm'}">
             <div class="flex items-start gap-3">
-              <!-- 購入済み（リストから消す）チェックボタン -->
+              <!-- 購入済みチェックボタン -->
               <button type="button" data-purchase-id="${item.id}" title="購入済みにする（リストから消す）" aria-label="${escapeHtml(item.name)}を購入済みにする"
                 class="mt-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-slate-300 hover:border-emerald-500 hover:bg-emerald-500 hover:text-white text-transparent flex items-center justify-center shrink-0 transition-all active:scale-90 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
@@ -1699,6 +1831,7 @@ JSONフォーマット:
 
       const unitPrice = getEffectiveUnitPrice(item);
       const qty = item.qty || 1;
+      const isManual = typeof item.manualPrice === 'number' && Number.isFinite(item.manualPrice);
       const isEditing = state.editingManualId === item.id;
       const searchBaseQuery = item.memo ? `${item.name} ${item.memo}` : item.name;
 
@@ -1814,15 +1947,15 @@ JSONフォーマット:
               `;
             }).join('')}
 
-            <!-- Web検索グラウンディング参照元URL一覧 -->
+            <!-- 参考にしたWeb情報ソース -->
             ${item.sources && item.sources.length > 0 ? `
               <div class="pt-2 border-t border-slate-100">
-                <div class="text-[11px] font-semibold text-slate-400 mb-1.5">Web検索の参照ページ（実URL）</div>
+                <div class="text-[11px] font-semibold text-slate-400 mb-1.5">参考にしたWeb情報ソース</div>
                 <div class="flex flex-wrap gap-1.5">
                   ${item.sources.map(src => `
                     <a href="${escapeHtml(src.uri)}" target="_blank" rel="noopener noreferrer"
                       class="inline-flex items-center gap-1 text-[11px] text-slate-600 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 px-2 py-1 rounded-lg max-w-full transition">
-                      <span class="truncate max-w-[190px]">${escapeHtml(src.title)}</span>
+                      <span class="truncate max-w-[200px]">${escapeHtml(src.title)}</span>
                       <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
                       </svg>
@@ -1834,7 +1967,6 @@ JSONフォーマット:
           </div>
         `;
       } else {
-        // エラー・未取得時の診断付きガイド表示
         const errTitle = item.errorSummary || 'まだ価格候補が取得されていません';
         const errHint = item.errorHint || '「再リサーチ」を押すか、上の主要ECサイトリンクから直接確認してください。';
         const hasLog = Array.isArray(item.errorLog) && item.errorLog.length > 0;
@@ -1892,7 +2024,7 @@ JSONフォーマット:
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug break-words">${escapeHtml(item.name)}</h2>
-                ${buildModeBadgeHtml(item.researchMode)}
+                ${buildModeBadgeHtml(item.researchMode, isManual)}
               </div>
               ${item.memo && !isEditing ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(item.memo)}</p>` : ''}
             </div>
@@ -1909,7 +2041,7 @@ JSONフォーマット:
           <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-xl border border-slate-200/90 px-3.5 py-2.5 mb-3">
             <div>
               <div class="text-[11px] font-medium text-slate-500 flex items-center gap-1.5">
-                <span>${typeof item.manualPrice === 'number' ? '手動設定単価' : '最安目安価格'}</span>
+                <span>${isManual ? '手動設定単価' : '最安目安価格'}</span>
                 ${item.updatedAt ? `<span class="text-[10px] text-slate-400">(${formatTimestamp(item.updatedAt)}更新)</span>` : ''}
               </div>
               <div class="flex items-baseline gap-2">
@@ -1927,20 +2059,25 @@ JSONフォーマット:
             </div>
           </div>
 
-          <!-- 手動価格・メモ編集フォーム -->
+          <!-- 手動価格・ショップ・メモ編集フォーム -->
           ${isEditing ? `
             <form data-manual-edit-form="${item.id}" class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3 mb-3 space-y-2.5">
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">手動単価（円・空欄で自動値）</label>
                   <input type="number" name="manualPrice" min="0" value="${item.manualPrice !== null && item.manualPrice !== undefined ? item.manualPrice : ''}" placeholder="例: 980"
                     class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm outline-none focus:border-indigo-500" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">メモ</label>
-                  <input type="text" name="memo" value="${escapeHtml(item.memo)}" placeholder="容量・色など"
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ショップ名（任意）</label>
+                  <input type="text" name="manualShop" value="${escapeHtml(item.manualShop || '')}" placeholder="例: Amazon、近所のスーパー"
                     class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm outline-none focus:border-indigo-500" />
                 </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">メモ</label>
+                <input type="text" name="memo" value="${escapeHtml(item.memo)}" placeholder="容量・型番・色など"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm outline-none focus:border-indigo-500" />
               </div>
               <div class="flex items-center justify-end gap-2">
                 <button type="button" data-cancel-edit="true" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 cursor-pointer">キャンセル</button>
@@ -1967,7 +2104,7 @@ JSONフォーマット:
               再リサーチ
             </button>
 
-            <button type="button" data-toggle-edit-id="${item.id}" title="価格やメモを手動編集"
+            <button type="button" data-toggle-edit-id="${item.id}" title="価格・ショップ・メモを手動編集"
               class="p-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-600 transition cursor-pointer" aria-label="手動編集">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
@@ -2048,6 +2185,7 @@ JSONフォーマット:
 
     function openSettingsModal() {
       dom.apiKeyInput.value = state.settings.userApiKey || '';
+      dom.customModelInput.value = state.settings.customModel || '';
       dom.groundingToggle.checked = Boolean(state.settings.enableGrounding);
       updateApiStatusIndicators();
       dom.settingsModal.classList.remove('hidden');
@@ -2088,6 +2226,7 @@ JSONフォーマット:
       dom.historyListContainer.innerHTML = state.history.map(h => {
         const price = getEffectiveUnitPrice(h);
         const qty = h.qty || 1;
+        const shopText = h.manualShop || h.lowestShop || '';
         return `
           <div class="rounded-xl border border-slate-200 p-3.5 bg-white flex items-center justify-between gap-3">
             <div class="min-w-0 flex-1">
@@ -2098,7 +2237,7 @@ JSONフォーマット:
               <div class="flex items-center flex-wrap gap-2 mt-1 text-xs text-slate-500">
                 <span>購入日時: ${formatTimestamp(h.purchasedAt)}</span>
                 ${price !== null ? `<span class="font-semibold text-emerald-700">${formatYen(price * qty)}</span>` : ''}
-                ${h.lowestShop ? `<span class="text-[11px] bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(h.lowestShop)}</span>` : ''}
+                ${shopText ? `<span class="text-[11px] bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(shopText)}</span>` : ''}
               </div>
               ${h.memo ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(h.memo)}</p>` : ''}
             </div>
@@ -2164,7 +2303,7 @@ JSONフォーマット:
       toast.className = 'pointer-events-auto bg-slate-900 text-white rounded-2xl shadow-lg px-4 py-2.5 text-xs sm:text-sm font-medium animate-popIn';
       toast.textContent = message;
       dom.toastContainer.appendChild(toast);
-      setTimeout(() => toast.remove(), 3200);
+      setTimeout(() => toast.remove(), 3400);
     }
 
     // =========================================================
@@ -2268,7 +2407,12 @@ JSONフォーマット:
         const form = e.target.closest('[data-manual-edit-form]');
         if (!form) return;
         e.preventDefault();
-        saveManualEdit(form.dataset.manualEditForm, form.elements.manualPrice.value, form.elements.memo.value);
+        saveManualEdit(
+          form.dataset.manualEditForm,
+          form.elements.manualPrice.value,
+          form.elements.manualShop.value,
+          form.elements.memo.value
+        );
       };
 
       dom.desktopDetailContent.addEventListener('click', handleDetailAction);
@@ -2289,9 +2433,34 @@ JSONフォーマット:
         dom.apiKeyInput.type = dom.apiKeyInput.type === 'password' ? 'text' : 'password';
       });
 
+      dom.fetchModelsBtn.addEventListener('click', fetchAvailableModels);
+      dom.closeModelsBoxBtn.addEventListener('click', () => {
+        dom.availableModelsBox.classList.add('hidden');
+      });
+
+      dom.availableModelsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-model]');
+        if (!btn) return;
+        const picked = btn.dataset.pickModel;
+        dom.customModelInput.value = picked;
+        state.settings.customModel = picked;
+        state.settings.lastSuccessPlan = null; // カスタム変更時は記憶をリセット
+        saveState();
+        updateApiStatusIndicators();
+        showSimpleToast(`優先モデルに「${picked}」をセットしました`);
+      });
+
+      dom.resetSmartSkipBtn.addEventListener('click', () => {
+        state.settings.lastSuccessPlan = null;
+        saveState();
+        updateApiStatusIndicators();
+        showSimpleToast('優先モデルの記憶をリセットしました');
+      });
+
       dom.apiSettingsForm.addEventListener('submit', (e) => {
         e.preventDefault();
         state.settings.userApiKey = dom.apiKeyInput.value.trim();
+        state.settings.customModel = dom.customModelInput.value.trim().replace(/^models\//, '');
         state.settings.enableGrounding = dom.groundingToggle.checked;
         state.apiStatus.state = 'unknown';
         saveState();
@@ -2302,6 +2471,7 @@ JSONフォーマット:
 
       dom.clearApiKeyBtn.addEventListener('click', () => {
         state.settings.userApiKey = '';
+        state.settings.lastSuccessPlan = null;
         dom.apiKeyInput.value = '';
         state.apiStatus.state = 'unknown';
         saveState();
