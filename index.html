@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2.3.0" />
+  <meta name="app-version" content="2.4.0" />
   <meta name="app-build-date" content="2026-12-06" />
   <title>カイモノ最安ナビ | 自動最安値リサーチ付き買い物リスト</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -54,7 +54,7 @@
               title="更新確認・バージョン履歴を開く"
               class="relative inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition"
             >
-              <span id="headerVersionText">v2.3.0</span>
+              <span id="headerVersionText">v2.4.0</span>
               <span id="headerUpdateDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
             </button>
             <span id="webSearchModeBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
@@ -368,7 +368,7 @@
             <div>
               <div class="text-[11px] font-semibold text-slate-500">現在のバージョン</div>
               <div class="flex items-baseline gap-2 mt-0.5">
-                <span id="modalCurrentVersion" class="text-xl font-extrabold text-slate-900">v2.3.0</span>
+                <span id="modalCurrentVersion" class="text-xl font-extrabold text-slate-900">v2.4.0</span>
                 <span id="modalBuildDate" class="text-[11px] font-mono text-slate-500">2026-12-06</span>
               </div>
             </div>
@@ -445,7 +445,7 @@
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
           <div>
             <div class="text-xs font-bold text-slate-800">Google検索グラウンディング（Web検索）</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">ONにすると実売価格と「価格を取得した商品ページ」の直リンクを取得します（有料1以上で動作）</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">ONにすると2段階リサーチで実売価格と「価格を取得した商品ページ」の直リンクを取得します</div>
           </div>
           <label class="relative inline-flex items-center cursor-pointer shrink-0">
             <input type="checkbox" id="toggleWebSearch" class="sr-only peer" />
@@ -490,7 +490,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <div class="text-xs font-bold text-slate-800">API接続テスト &amp; フォールバック診断</div>
-              <div class="text-[11px] text-slate-500">最新モデル構成を順番にテストし、成功モデルを記憶します</div>
+              <div class="text-[11px] text-slate-500">Web検索で参照URL（groundingChunks）が返るかも併せて診断します</div>
             </div>
             <button type="button" id="btnRunConnectionTest" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition shrink-0">
               ▶ 接続テストを実行
@@ -498,7 +498,7 @@
           </div>
 
           <div id="connectionTestLogContainer" class="rounded-xl bg-slate-900 p-3 text-slate-200 text-xs">
-            <div class="text-slate-400 text-xs">「接続テストを実行」を押すと各モデルの応答時間とステータスを表示します。</div>
+            <div class="text-slate-400 text-xs">「接続テストを実行」を押すと各モデルの応答時間と参照URL取得状況を表示します。</div>
           </div>
         </div>
 
@@ -525,16 +525,27 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '2.3.0';
+      const APP_VERSION = '2.4.0';
       const APP_BUILD_DATE = '2026-12-06';
 
       const CHANGELOG = [
+        {
+          version: '2.4.0',
+          date: '2026-12-06',
+          title: '2段階Web検索リサーチで商品ページ直リンク取得率を大幅改善',
+          changes: [
+            'Web検索時のJSON強制・低温度（temperature: 0.1）により参照URL（groundingChunks）が空になる問題を修正',
+            '「ステップ1：通常テキスト＋temperature: 1.0 でGoogle検索」→「ステップ2：取得した参照URL番号を各候補へ正確に割り当ててJSON化」の2段階方式へ刷新',
+            '先頭モデルで参照URLが0件だった場合、自動的に次モデル（gemini-3-flash-preview等）へ再試行するフォールバックを追加',
+            '詳細パネル下部に「🔍 リサーチ診断ログ（検索クエリ数・取得URL数）」を折りたたみ表示できるよう改善'
+          ]
+        },
         {
           version: '2.3.0',
           date: '2026-12-06',
           title: '更新確認・バージョン履歴・更新ボタンを追加',
           changes: [
-            'ヘッダーにバージョンバッジ（v2.3.0）を追加し、バージョン情報＆日付付き更新履歴モーダルを新設',
+            'ヘッダーにバージョンバッジを追加し、バージョン情報＆日付付き更新履歴モーダルを新設',
             '起動時の自動更新チェックおよび手動「更新を確認」機能を追加（公開中HTMLの最新バージョンを自動照合）',
             '新しいバージョン検知時の上部通知バナーと、キャッシュをクリアして確実に最新版へ切り替える「今すぐ更新」ボタンを実装',
             'バージョンアップ後の初回起動時に更新完了トーストを表示'
@@ -545,7 +556,7 @@
           date: '2026-12-06',
           title: '価格取得元の商品ページ直リンク対応',
           changes: [
-            'Google検索グラウンディングの根拠データ（groundingSupports / groundingChunks）から、価格を読み取った実ページURLを各候補へ自動紐づけ',
+            'Google検索グラウンディングの根拠データから、価格を読み取った実ページURLを各候補へ自動紐づけ',
             '「🔗 価格取得元の商品ページへ ↗」ボタンと「🔍 ショップ検索 ↗」ボタンを区別して表示',
             '詳細パネル下部に「AIが価格を参照した実ページ一覧」を追加',
             'Web検索ON/OFF切替時にスマートスキップを自動リセットするよう修正'
@@ -680,7 +691,7 @@
       let has429AlertShown = false;
 
       let updateState = {
-        status: 'idle', // idle | checking | latest | available | local | error
+        status: 'idle',
         remoteVersion: '',
         remoteBuildDate: '',
         message: '「更新を確認」を押すと、公開サーバー上の最新版バージョンと照合します。',
@@ -878,94 +889,21 @@
         return best;
       }
 
-      function getUtf8ByteLength(str) {
-        if (typeof TextEncoder !== 'undefined') {
-          return new TextEncoder().encode(str).length;
-        }
-        return unescape(encodeURIComponent(str)).length;
-      }
-
-      function computeCandidateByteRanges(rawText, candidates) {
-        const ranges = [];
-        if (!rawText || !Array.isArray(candidates) || candidates.length === 0) {
-          return ranges;
-        }
-
-        const candKeyIdx = rawText.indexOf('"candidates"');
-        let searchFrom = candKeyIdx !== -1 ? candKeyIdx : 0;
-
-        for (let i = 0; i < candidates.length; i++) {
-          const c = candidates[i] || {};
-          const needles = [];
-          if (c.title) needles.push(String(c.title).slice(0, 24));
-          if (c.modelNumber) needles.push(String(c.modelNumber));
-          if (c.price) needles.push(String(c.price));
-
-          let foundPos = -1;
-          for (let j = 0; j < needles.length; j++) {
-            const p = rawText.indexOf(needles[j], searchFrom);
-            if (p !== -1) {
-              foundPos = p;
-              break;
-            }
-          }
-
-          if (foundPos !== -1) {
-            let objStart = rawText.lastIndexOf('{', foundPos);
-            if (objStart < searchFrom && objStart < candKeyIdx) objStart = foundPos;
-            let depth = 0;
-            let inStr = false;
-            let esc = false;
-            let objEnd = rawText.length;
-            for (let k = Math.max(0, objStart); k < rawText.length; k++) {
-              const ch = rawText[k];
-              if (inStr) {
-                if (esc) {
-                  esc = false;
-                } else if (ch === '\\') {
-                  esc = true;
-                } else if (ch === '"') {
-                  inStr = false;
-                }
-                continue;
-              }
-              if (ch === '"') {
-                inStr = true;
-              } else if (ch === '{') {
-                depth += 1;
-              } else if (ch === '}') {
-                depth -= 1;
-                if (depth === 0) {
-                  objEnd = k + 1;
-                  break;
-                }
-              }
-            }
-
-            const byteStart = getUtf8ByteLength(rawText.slice(0, Math.max(0, objStart)));
-            const byteEnd = getUtf8ByteLength(rawText.slice(0, objEnd));
-            ranges.push({ byteStart: byteStart, byteEnd: byteEnd });
-            searchFrom = Math.max(searchFrom, objEnd);
-          } else {
-            ranges.push(null);
-          }
-        }
-        return ranges;
-      }
-
-      function resolveCandidatesWithGrounding(rawCandidates, rawText, groundingChunks, groundingSupports, useSearch) {
+      function resolveCandidatesWithGrounding(rawCandidates, groundingChunks, groundingSupports, useSearch) {
         const chunks = Array.isArray(groundingChunks) ? groundingChunks : [];
         const supports = Array.isArray(groundingSupports) ? groundingSupports : [];
-        const byteRanges = useSearch ? computeCandidateByteRanges(rawText, rawCandidates) : [];
         const usedChunkIndices = new Set();
 
-        return rawCandidates.map(function (c, idx) {
+        return rawCandidates.map(function (c) {
           const priceNum = Number(String(c.price || 0).replace(/[^\d]/g, ''));
           const title = c.title || '';
           const modelNumber = c.modelNumber || '';
           const shop = c.shop || '主要ECサイト';
           const sourceDomain = c.sourceDomain || '';
           const rawUrl = (typeof c.url === 'string') ? c.url.trim() : '';
+          const explicitIdx = (c.sourceChunkIndex !== null && c.sourceChunkIndex !== undefined && c.sourceChunkIndex !== '')
+            ? parseInt(c.sourceChunkIndex, 10)
+            : -1;
 
           const targetDomains = getShopDomainsForText(shop, sourceDomain);
           let resolvedUrl = '';
@@ -973,73 +911,79 @@
           let sourceTitle = '';
 
           if (useSearch) {
-            const supportChunkScores = new Map();
-            const range = byteRanges[idx];
-            const pricePlain = priceNum > 0 ? String(priceNum) : '';
-            const priceComma = priceNum > 0 ? Math.round(priceNum).toLocaleString('ja-JP') : '';
+            // 1. Step 2でAIが明示的に選んだ参照ページ番号（sourceChunkIndex）を最優先
+            if (Number.isInteger(explicitIdx) && explicitIdx >= 0 && explicitIdx < chunks.length && chunks[explicitIdx] && chunks[explicitIdx].url) {
+              resolvedUrl = chunks[explicitIdx].url;
+              sourceTitle = extractHostLabel(chunks[explicitIdx].url, chunks[explicitIdx].title);
+              linkType = 'direct';
+              usedChunkIndices.add(explicitIdx);
+            }
 
-            for (let s = 0; s < supports.length; s++) {
-              const sup = supports[s];
-              if (!sup || !Array.isArray(sup.chunkIndices) || sup.chunkIndices.length === 0) continue;
+            // 2. groundingSupports のテキストから価格・型番・ショップに一致する chunk を探す
+            if (!resolvedUrl && supports.length > 0 && chunks.length > 0) {
+              const supportChunkScores = new Map();
+              const pricePlain = priceNum > 0 ? String(priceNum) : '';
+              const priceComma = priceNum > 0 ? Math.round(priceNum).toLocaleString('ja-JP') : '';
 
-              let relevance = 0;
-              if (range && typeof sup.startIndex === 'number' && typeof sup.endIndex === 'number') {
-                if (sup.endIndex > range.byteStart && sup.startIndex < range.byteEnd) {
-                  relevance += 5;
-                }
-              }
+              for (let s = 0; s < supports.length; s++) {
+                const sup = supports[s];
+                if (!sup || !Array.isArray(sup.chunkIndices) || sup.chunkIndices.length === 0) continue;
 
-              const segText = (sup.text || '');
-              if (segText) {
-                if (pricePlain && (segText.indexOf(pricePlain) !== -1 || segText.indexOf(priceComma) !== -1)) {
-                  relevance += 4;
+                let relevance = 0;
+                const segText = (sup.text || '');
+                if (segText) {
+                  if (pricePlain && (segText.indexOf(pricePlain) !== -1 || segText.indexOf(priceComma) !== -1)) {
+                    relevance += 5;
+                  }
+                  if (modelNumber && segText.toLowerCase().indexOf(modelNumber.toLowerCase()) !== -1) {
+                    relevance += 3;
+                  }
+                  if (shop && segText.toLowerCase().indexOf(shop.toLowerCase()) !== -1) {
+                    relevance += 2;
+                  }
                 }
-                if (modelNumber && segText.toLowerCase().indexOf(modelNumber.toLowerCase()) !== -1) {
-                  relevance += 3;
-                }
-                if (shop && segText.toLowerCase().indexOf(shop.toLowerCase()) !== -1) {
-                  relevance += 2;
-                }
-              }
 
-              if (relevance > 0) {
-                for (let ci = 0; ci < sup.chunkIndices.length; ci++) {
-                  const chunkIdx = sup.chunkIndices[ci];
-                  const chunk = chunks[chunkIdx];
-                  if (!chunk || !chunk.url) continue;
-                  const domBonus = chunkMatchesDomains(chunk, targetDomains) * 3;
-                  const totalScore = relevance + domBonus + (usedChunkIndices.has(chunkIdx) ? 0 : 1);
-                  const prev = supportChunkScores.get(chunkIdx) || 0;
-                  if (totalScore > prev) {
-                    supportChunkScores.set(chunkIdx, totalScore);
+                if (relevance > 0) {
+                  for (let ci = 0; ci < sup.chunkIndices.length; ci++) {
+                    const chunkIdx = sup.chunkIndices[ci];
+                    const chunk = chunks[chunkIdx];
+                    if (!chunk || !chunk.url) continue;
+                    const domBonus = chunkMatchesDomains(chunk, targetDomains) * 3;
+                    const totalScore = relevance + domBonus + (usedChunkIndices.has(chunkIdx) ? 0 : 1);
+                    const prev = supportChunkScores.get(chunkIdx) || 0;
+                    if (totalScore > prev) {
+                      supportChunkScores.set(chunkIdx, totalScore);
+                    }
                   }
                 }
               }
-            }
 
-            if (supportChunkScores.size > 0) {
-              let bestIdx = -1;
-              let bestScore = -1;
-              supportChunkScores.forEach(function (score, chunkIdx) {
-                if (score > bestScore) {
-                  bestScore = score;
-                  bestIdx = chunkIdx;
+              if (supportChunkScores.size > 0) {
+                let bestIdx = -1;
+                let bestScore = -1;
+                supportChunkScores.forEach(function (score, chunkIdx) {
+                  if (score > bestScore) {
+                    bestScore = score;
+                    bestIdx = chunkIdx;
+                  }
+                });
+                if (bestIdx !== -1 && chunks[bestIdx]) {
+                  resolvedUrl = chunks[bestIdx].url;
+                  sourceTitle = extractHostLabel(chunks[bestIdx].url, chunks[bestIdx].title);
+                  linkType = 'direct';
+                  usedChunkIndices.add(bestIdx);
                 }
-              });
-              if (bestIdx !== -1 && chunks[bestIdx]) {
-                resolvedUrl = chunks[bestIdx].url;
-                sourceTitle = extractHostLabel(chunks[bestIdx].url, chunks[bestIdx].title);
-                linkType = 'direct';
-                usedChunkIndices.add(bestIdx);
               }
             }
 
+            // 3. モデルが直接返した非検索URL（商品ページURL）
             if (!resolvedUrl && rawUrl && !isSearchResultUrl(rawUrl)) {
               resolvedUrl = rawUrl;
               sourceTitle = extractHostLabel(rawUrl, sourceDomain || shop);
               linkType = 'direct';
             }
 
+            // 4. groundingChunks 全体からショップドメイン一致するページを探す
             if (!resolvedUrl && chunks.length > 0 && targetDomains.length > 0) {
               let bestIdx = -1;
               let bestScore = 0;
@@ -1061,6 +1005,7 @@
               }
             }
 
+            // 5. 未使用の groundingChunk があれば割り当て
             if (!resolvedUrl && chunks.length > 0) {
               for (let k = 0; k < chunks.length; k++) {
                 if (!usedChunkIndices.has(k) && chunks[k] && chunks[k].url) {
@@ -1183,7 +1128,7 @@
           countBadge.textContent = '全 ' + CHANGELOG.length + ' バージョン';
         }
 
-        container.innerHTML = CHANGELOG.map(function (entry, idx) {
+        container.innerHTML = CHANGELOG.map(function (entry) {
           const isCurrent = entry.version === APP_VERSION;
           const borderCls = isCurrent
             ? 'border-indigo-300 bg-indigo-50/40'
@@ -1505,7 +1450,7 @@
       }
 
       // ============================================================
-      // モデル構成＆Gemini API呼び出し
+      // モデル構成＆Gemini API呼び出し（2段階Web検索対応）
       // ============================================================
       function getModelTargets(includeSmartSkip) {
         const list = [];
@@ -1577,7 +1522,8 @@
         return JSON.parse(cleaned);
       }
 
-      async function callGeminiOnce(target, promptText) {
+      async function callGeminiOnce(target, promptText, options) {
+        const opts = options || {};
         const apiKey = (settings.apiKey || '').trim();
         if (!apiKey) {
           const err = new Error('APIキーが未設定です。右上の「⚙️ API設定」からGemini APIキーを設定してください。');
@@ -1590,11 +1536,18 @@
           ':generateContent?key=' +
           encodeURIComponent(apiKey);
 
+        const generationConfig = {};
+        if (target.useSearch) {
+          // Google検索グラウンディングでは公式推奨の temperature: 1.0 を使用し、JSON強制を外してメタデータ欠落を防ぐ
+          generationConfig.temperature = (typeof opts.temperature === 'number') ? opts.temperature : 1.0;
+        } else {
+          generationConfig.responseMimeType = 'application/json';
+          generationConfig.temperature = (typeof opts.temperature === 'number') ? opts.temperature : 0.2;
+        }
+
         const body = {
           contents: [{ parts: [{ text: promptText }] }],
-          generationConfig: target.useSearch
-            ? { temperature: 0.1 }
-            : { responseMimeType: 'application/json', temperature: 0.3 }
+          generationConfig: generationConfig
         };
 
         if (target.useSearch) {
@@ -1633,22 +1586,32 @@
           ? parts.map(function (p) { return p.text || ''; }).join('\n').trim()
           : '';
 
-        const gm = (candidate && candidate.groundingMetadata) || {};
+        const gm = (candidate && (candidate.groundingMetadata || candidate.grounding_metadata)) || {};
+        const rawChunks = gm.groundingChunks || gm.grounding_chunks || [];
+        const rawSupports = gm.groundingSupports || gm.grounding_supports || [];
+        const webSearchQueries = gm.webSearchQueries || gm.web_search_queries || [];
 
-        const groundingChunks = Array.isArray(gm.groundingChunks)
-          ? gm.groundingChunks
-              .filter(function (c) { return c && c.web && c.web.uri; })
-              .map(function (c) { return { title: c.web.title || c.web.uri, url: c.web.uri }; })
+        const groundingChunks = Array.isArray(rawChunks)
+          ? rawChunks
+              .map(function (c) {
+                const web = c && (c.web || c.retrievedContext || {});
+                const uri = web.uri || web.url || '';
+                const title = web.title || web.domain || uri;
+                return uri ? { title: title, url: uri } : null;
+              })
+              .filter(Boolean)
           : [];
 
-        const groundingSupports = Array.isArray(gm.groundingSupports)
-          ? gm.groundingSupports.map(function (s) {
+        const groundingSupports = Array.isArray(rawSupports)
+          ? rawSupports.map(function (s) {
               const seg = (s && s.segment) || {};
               return {
                 startIndex: typeof seg.startIndex === 'number' ? seg.startIndex : null,
                 endIndex: typeof seg.endIndex === 'number' ? seg.endIndex : null,
                 text: seg.text || '',
-                chunkIndices: Array.isArray(s.groundingChunkIndices) ? s.groundingChunkIndices : []
+                chunkIndices: Array.isArray(s.groundingChunkIndices || s.grounding_chunk_indices)
+                  ? (s.groundingChunkIndices || s.grounding_chunk_indices)
+                  : []
               };
             })
           : [];
@@ -1657,17 +1620,95 @@
           text: text,
           ms: elapsedMs,
           groundingChunks: groundingChunks,
-          groundingSupports: groundingSupports
+          groundingSupports: groundingSupports,
+          webSearchQueries: Array.isArray(webSearchQueries) ? webSearchQueries : []
         };
       }
 
-      function buildResearchPrompt(item, useSearch) {
+      // ステップ1用：通常テキストでGoogle検索を実行（groundingChunksを確実に取得するためJSONを強制しない）
+      function buildWebSearchProsePrompt(item) {
+        const condList = (item.conditions || []).slice();
+        if (item.customCondition) condList.push(item.customCondition);
+
+        const lines = [
+          '必ずGoogle検索を実行して、以下の商品の現在の日本国内ECサイトでの実売価格と最安値を調べてください。',
+          '内部知識だけで答えず、必ずGoogle検索結果から確認できた価格・ショップ・型番のみを日本語の箇条書きレポートでまとめてください。',
+          '',
+          '【調査対象】',
+          '- 商品名: ' + (item.name || ''),
+          '- メーカー: ' + (item.maker || '指定なし'),
+          '- 型番: ' + (item.modelNumber || '指定なし'),
+          '- 容量/サイズ: ' + (item.volume || '指定なし'),
+          '- 上限予算: ' + (item.budget ? (item.budget + '円') : '指定なし'),
+          '- 購入条件: ' + (condList.length ? condList.join('、') : '指定なし'),
+          '',
+          '【調査ルール】',
+          '1. 楽天市場（item.rakuten.co.jp）、価格.com（kakaku.com/item/）、Amazon（amazon.co.jp）、ヨドバシ.com、Yahoo!ショッピング、メーカー公式ストア等の個別商品ページ・価格比較ページを優先して検索してください。',
+          '2. 実際に検索で見つかった候補を安い順に3〜5件挙げ、各候補について「商品名・型番」「ショップ名」「確認した税込価格（円）」「送料」「特徴・注意点」「確認元サイト名/ドメイン」を明記してください。',
+          '3. 最後に80〜140文字程度で購入アドバイスをまとめてください。'
+        ];
+        return lines.join('\n');
+      }
+
+      // ステップ2用：ステップ1の検索結果テキスト＋番号付き参照ページ一覧からJSON構造化
+      function buildStructuringPrompt(item, proseText, groundingChunks, groundingSupports) {
+        const chunkLines = (groundingChunks || []).map(function (c, idx) {
+          return '[' + idx + '] ' + c.title;
+        });
+
+        const supportHints = [];
+        if (Array.isArray(groundingSupports) && groundingSupports.length > 0) {
+          for (let i = 0; i < groundingSupports.length && supportHints.length < 15; i++) {
+            const s = groundingSupports[i];
+            if (s && s.text && s.chunkIndices && s.chunkIndices.length > 0) {
+              supportHints.push('「' + s.text.slice(0, 70) + '」 -> 参照番号 [' + s.chunkIndices.join(', ') + ']');
+            }
+          }
+        }
+
+        const lines = [
+          '以下の「Web検索リサーチ結果」と「参照ページ一覧」をもとに、指定のJSONスキーマに厳密に従ってJSONオブジェクトのみを出力してください。',
+          '各候補について、その価格の根拠となった参照ページ番号（sourceChunkIndex）を「参照ページ一覧」の番号（0始まりの整数）から必ず選んで割り当ててください。対応する参照ページがない場合のみ null にしてください。',
+          '',
+          '【対象商品】' + (item.name || '') + (item.modelNumber ? (' (' + item.modelNumber + ')') : ''),
+          '',
+          '【Web検索リサーチ結果】',
+          proseText,
+          '',
+          '【参照ページ一覧（番号とページタイトル/ドメイン）】',
+          chunkLines.length > 0 ? chunkLines.join('\n') : '（参照ページなし）',
+          '',
+          supportHints.length > 0 ? ('【根拠マッピングヒント】\n' + supportHints.join('\n') + '\n') : '',
+          '【出力JSONスキーマ（厳守）】',
+          '{',
+          '  "lowestPrice": 3940,',
+          '  "lowestShop": "楽天市場",',
+          '  "summary": "購入アドバイス（80〜140文字）",',
+          '  "candidates": [',
+          '    {',
+          '      "title": "具体的な商品名・型番",',
+          '      "modelNumber": "型番（分かれば）",',
+          '      "shop": "楽天市場 / Amazon / 価格.com / ヨドバシ など",',
+          '      "sourceDomain": "確認したサイトのドメイン（例: item.rakuten.co.jp, kakaku.com）",',
+          '      "sourceChunkIndex": 0,',
+          '      "price": 3940,',
+          '      "shipping": "送料無料 / 送料別 など",',
+          '      "note": "特徴や注意点（30〜60文字）"',
+          '    }',
+          '  ]',
+          '}'
+        ];
+        return lines.join('\n');
+      }
+
+      // 相場推定モード（Web検索OFF時）の1ステップJSONプロンプト
+      function buildEstimateJsonPrompt(item) {
         const condList = (item.conditions || []).slice();
         if (item.customCondition) condList.push(item.customCondition);
 
         const lines = [
           'あなたは日本のネットショッピングに詳しい購買リサーチャーです。',
-          '以下の商品について、日本の主要ECサイト（Amazon、楽天市場、Yahoo!ショッピング、ヨドバシ.com、ビックカメラ、価格.com、公式ストア等）における最安値とおすすめ商品候補3〜5件を調査し、必ずJSONオブジェクトのみで返答してください。',
+          '以下の商品について、日本の主要ECサイト（Amazon、楽天市場、Yahoo!ショッピング、ヨドバシ.com、価格.com等）における一般的な実勢相場とおすすめ商品候補3〜5件を、必ずJSONオブジェクトのみで返答してください。',
           '',
           '【調査対象】',
           '- 商品名: ' + (item.name || ''),
@@ -1678,13 +1719,10 @@
           '- 購入条件: ' + (condList.length ? condList.join('、') : '指定なし'),
           '',
           item.modelNumber
-            ? '※型番が指定されているため、該当型番の価格比較と購入時の注意点（並行輸入品・送料・ポイント差など）を重視してください。'
+            ? '※型番が指定されているため、該当型番の相場と購入時の注意点を重視してください。'
             : '※型番が未指定のため、条件に合う代表的なおすすめ型番・定番モデルを複数提案してください。',
-          useSearch
-            ? '※重要（Google検索使用時）: 必ずGoogle検索で実際に確認できた「個別商品ページ」または「価格.com等の商品別価格ページ」の価格のみを候補に入れてください。各候補には価格を確認したサイトのドメイン（sourceDomain）を正確に記載してください。検索結果一覧ページのURL（/s?k= や /search/ 等）や推測URLは絶対に url に入れないでください（正確な個別商品ページURLが分かるときだけ記載し、不明なら空文字にしてください）。'
-            : '※日本の一般的な実勢相場に基づき、現実的な価格帯（税込円）を整数で提示してください。url は空文字にしてください。',
           '',
-          '【出力JSONスキーマ（厳守・マークダウン装飾不要）】',
+          '【出力JSONスキーマ（厳守）】',
           '{',
           '  "lowestPrice": 12800,',
           '  "lowestShop": "Amazon",',
@@ -1693,12 +1731,10 @@
           '    {',
           '      "title": "具体的な商品名・型番",',
           '      "modelNumber": "型番（分かれば）",',
-          '      "shop": "Amazon / 楽天市場 / Yahoo!ショッピング / ヨドバシ / 価格.com など",',
-          '      "sourceDomain": "amazon.co.jp / item.rakuten.co.jp / kakaku.com など価格を確認したドメイン",',
+          '      "shop": "Amazon / 楽天市場 / Yahoo!ショッピング / ヨドバシ など",',
           '      "price": 12800,',
           '      "shipping": "送料無料 / 送料550円 など",',
-          '      "note": "特徴や選び方のポイント（30〜60文字）",',
-          '      "url": "正確な個別商品ページURLが分かれば記載、検索結果URLや不明時は必ず空文字"',
+          '      "note": "特徴や選び方のポイント（30〜60文字）"',
           '    }',
           '  ]',
           '}'
@@ -1706,75 +1742,182 @@
         return lines.join('\n');
       }
 
+      function normalizeResearchOutput(item, parsed, groundingChunks, groundingSupports, webSearchQueries, target, totalMs, attemptLog) {
+        const rawCandidates = Array.isArray(parsed.candidates) ? parsed.candidates : [];
+        const resolved = resolveCandidatesWithGrounding(
+          rawCandidates,
+          groundingChunks,
+          groundingSupports,
+          target.useSearch
+        ).map(function (c) {
+          if (!c.title) c.title = item.name;
+          return c;
+        }).sort(function (a, b) {
+          if (a.price <= 0 && b.price <= 0) return 0;
+          if (a.price <= 0) return 1;
+          if (b.price <= 0) return -1;
+          return a.price - b.price;
+        });
+
+        let lowestPrice = Number(String(parsed.lowestPrice || 0).replace(/[^\d]/g, ''));
+        if ((!lowestPrice || lowestPrice <= 0) && resolved.length > 0 && resolved[0].price > 0) {
+          lowestPrice = resolved[0].price;
+        }
+
+        let lowestShop = parsed.lowestShop || '';
+        if (!lowestShop && resolved.length > 0) {
+          lowestShop = resolved[0].shop;
+        }
+
+        const directCount = resolved.filter(function (c) { return c.linkType === 'direct'; }).length;
+
+        return {
+          ok: true,
+          sourceType: target.useSearch ? 'web' : 'estimate',
+          modelUsed: target.label,
+          lowestPrice: lowestPrice,
+          lowestShop: lowestShop || 'EC相場',
+          summary: parsed.summary || '',
+          candidates: resolved,
+          groundingChunks: groundingChunks || [],
+          webSearchQueries: webSearchQueries || [],
+          directCount: directCount,
+          totalMs: totalMs,
+          attemptLog: attemptLog
+        };
+      }
+
       async function researchItemWithGemini(item) {
         const targets = getModelTargets(true);
         const attemptLog = [];
+        let fallbackWebResult = null;
+        let fallbackWebTarget = null;
 
         for (let i = 0; i < targets.length; i++) {
           const target = targets[i];
-          const prompt = buildResearchPrompt(item, target.useSearch);
-          try {
-            const res = await callGeminiOnce(target, prompt);
-            const parsed = extractJsonFromText(res.text);
-            const rawCandidates = Array.isArray(parsed.candidates) ? parsed.candidates : [];
 
-            const resolved = resolveCandidatesWithGrounding(
-              rawCandidates,
-              res.text,
-              res.groundingChunks,
-              res.groundingSupports,
-              target.useSearch
-            ).map(function (c) {
-              if (!c.title) c.title = item.name;
-              return c;
-            }).sort(function (a, b) {
-              if (a.price <= 0 && b.price <= 0) return 0;
-              if (a.price <= 0) return 1;
-              if (b.price <= 0) return -1;
-              return a.price - b.price;
-            });
-
-            let lowestPrice = Number(String(parsed.lowestPrice || 0).replace(/[^\d]/g, ''));
-            if ((!lowestPrice || lowestPrice <= 0) && resolved.length > 0 && resolved[0].price > 0) {
-              lowestPrice = resolved[0].price;
-            }
-
-            let lowestShop = parsed.lowestShop || '';
-            if (!lowestShop && resolved.length > 0) {
-              lowestShop = resolved[0].shop;
-            }
-
-            const directCount = resolved.filter(function (c) { return c.linkType === 'direct'; }).length;
-
-            attemptLog.push({
-              label: target.label,
-              model: target.model,
-              useSearch: target.useSearch,
-              ok: true,
-              status: 200,
-              ms: res.ms,
-              note: '候補 ' + resolved.length + ' 件（直リンク ' + directCount + ' 件 / 参照元 ' + res.groundingChunks.length + ' 件）'
-            });
-
+          // Web検索モデルがすべて参照URL 0件だった場合、相場推定へ落ちる前にWeb検索の本文結果を優先採用する
+          if (!target.useSearch && fallbackWebResult) {
             settings.smartSkip = {
-              model: target.model,
-              useSearch: target.useSearch,
-              label: target.label
+              model: fallbackWebTarget.model,
+              useSearch: true,
+              label: fallbackWebTarget.label
             };
             saveSettings();
             renderHeaderStats();
+            return fallbackWebResult;
+          }
 
-            return {
-              ok: true,
-              sourceType: target.useSearch ? 'web' : 'estimate',
-              modelUsed: target.label,
-              lowestPrice: lowestPrice,
-              lowestShop: lowestShop || 'EC相場',
-              summary: parsed.summary || '',
-              candidates: resolved,
-              groundingChunks: res.groundingChunks || [],
-              attemptLog: attemptLog
-            };
+          try {
+            if (target.useSearch) {
+              // ステップ1：通常テキスト＋temperature: 1.0 でGoogle検索を実行
+              const step1Prompt = buildWebSearchProsePrompt(item);
+              const step1Res = await callGeminiOnce(target, step1Prompt, { temperature: 1.0 });
+
+              const chunkCount = step1Res.groundingChunks.length;
+              const queryCount = step1Res.webSearchQueries.length;
+
+              // 他にまだ試せるWeb検索モデルがあり、今回 chunkCount === 0 なら次モデルも試す準備
+              const hasMoreSearchModels = targets.slice(i + 1).some(function (t) { return t.useSearch; });
+
+              // ステップ2：軽量JSON構造化（参照ページ番号の紐づけ）
+              const structModel = { model: 'gemini-3.5-flash-lite', useSearch: false, label: 'JSON整形' };
+              const step2Prompt = buildStructuringPrompt(
+                item,
+                step1Res.text,
+                step1Res.groundingChunks,
+                step1Res.groundingSupports
+              );
+
+              let step2Res;
+              try {
+                step2Res = await callGeminiOnce(structModel, step2Prompt, { temperature: 0.1 });
+              } catch (structErr) {
+                // 万一 flash-lite が失敗したら同じモデルでJSON整形
+                step2Res = await callGeminiOnce(
+                  { model: target.model, useSearch: false, label: 'JSON整形' },
+                  step2Prompt,
+                  { temperature: 0.1 }
+                );
+              }
+
+              const parsed = extractJsonFromText(step2Res.text);
+              const totalMs = step1Res.ms + step2Res.ms;
+
+              const built = normalizeResearchOutput(
+                item,
+                parsed,
+                step1Res.groundingChunks,
+                step1Res.groundingSupports,
+                step1Res.webSearchQueries,
+                target,
+                totalMs,
+                attemptLog
+              );
+
+              attemptLog.push({
+                label: target.label,
+                model: target.model,
+                useSearch: true,
+                ok: true,
+                status: 200,
+                ms: totalMs,
+                note: '検索クエリ ' + queryCount + '件 / 参照URL ' + chunkCount + '件 / 直リンク ' + built.directCount + '件' +
+                  (chunkCount === 0 && hasMoreSearchModels ? '（参照URL 0件のため次モデルを試行）' : '')
+              });
+
+              if (chunkCount === 0 && hasMoreSearchModels) {
+                if (!fallbackWebResult) {
+                  fallbackWebResult = built;
+                  fallbackWebTarget = target;
+                }
+                continue;
+              }
+
+              settings.smartSkip = {
+                model: target.model,
+                useSearch: true,
+                label: target.label
+              };
+              saveSettings();
+              renderHeaderStats();
+              return built;
+            } else {
+              // 相場推定モード（1ステップJSON）
+              const prompt = buildEstimateJsonPrompt(item);
+              const res = await callGeminiOnce(target, prompt, { temperature: 0.3 });
+              const parsed = extractJsonFromText(res.text);
+
+              const built = normalizeResearchOutput(
+                item,
+                parsed,
+                [],
+                [],
+                [],
+                target,
+                res.ms,
+                attemptLog
+              );
+
+              attemptLog.push({
+                label: target.label,
+                model: target.model,
+                useSearch: false,
+                ok: true,
+                status: 200,
+                ms: res.ms,
+                note: '相場候補 ' + built.candidates.length + ' 件を取得'
+              });
+
+              settings.smartSkip = {
+                model: target.model,
+                useSearch: false,
+                label: target.label
+              };
+              saveSettings();
+              renderHeaderStats();
+              return built;
+            }
           } catch (err) {
             const status = err.status || 0;
             attemptLog.push({
@@ -1791,6 +1934,10 @@
               show429Banner();
             }
           }
+        }
+
+        if (fallbackWebResult) {
+          return fallbackWebResult;
         }
 
         return {
@@ -1876,18 +2023,23 @@
 
         const targets = getModelTargets(false);
         const attemptLog = [];
-        let firstSuccess = null;
+        let bestSuccess = null;
 
         btn.disabled = true;
         btn.textContent = 'テスト中...';
         logContainer.innerHTML = '<div class="text-slate-300 text-xs animate-pulse">各モデルへ接続テストを実行中...</div>';
 
-        const testPrompt = 'JSONのみ返答してください: {"ok": true, "message": "接続成功"}';
+        const searchTestPrompt = 'Google検索を使って、現在の日本円（USD/JPY）またはCIO-MB35W2C-10000-SCの実売価格を1文で答えてください。';
+        const jsonTestPrompt = 'JSONのみ返答してください: {"ok": true, "message": "接続成功"}';
 
         for (let i = 0; i < targets.length; i++) {
           const target = targets[i];
           try {
-            const res = await callGeminiOnce(target, testPrompt);
+            const res = await callGeminiOnce(target, target.useSearch ? searchTestPrompt : jsonTestPrompt);
+            const noteText = target.useSearch
+              ? ('応答OK（検索クエリ ' + res.webSearchQueries.length + '件 / 参照URL ' + res.groundingChunks.length + '件）')
+              : '応答を確認しました';
+
             attemptLog.push({
               label: target.label,
               model: target.model,
@@ -1895,10 +2047,15 @@
               ok: true,
               status: 200,
               ms: res.ms,
-              note: '応答を確認しました'
+              note: noteText
             });
-            if (!firstSuccess) {
-              firstSuccess = target;
+
+            if (target.useSearch) {
+              if (!bestSuccess || (res.groundingChunks.length > 0 && bestSuccess.chunks === 0)) {
+                bestSuccess = { target: target, chunks: res.groundingChunks.length };
+              }
+            } else if (!bestSuccess) {
+              bestSuccess = { target: target, chunks: 0 };
             }
           } catch (err) {
             attemptLog.push({
@@ -1914,16 +2071,16 @@
           renderAttemptLog(logContainer, attemptLog);
         }
 
-        if (firstSuccess) {
+        if (bestSuccess) {
           settings.smartSkip = {
-            model: firstSuccess.model,
-            useSearch: firstSuccess.useSearch,
-            label: firstSuccess.label
+            model: bestSuccess.target.model,
+            useSearch: bestSuccess.target.useSearch,
+            label: bestSuccess.target.label
           };
           saveSettings();
           syncSettingsModalUI();
           renderHeaderStats();
-          showToast('接続テスト完了：' + firstSuccess.label + ' を記憶しました');
+          showToast('接続テスト完了：' + bestSuccess.target.label + ' を記憶しました');
         } else {
           showToast('すべてのモデルで接続に失敗しました。APIキーを確認してください。');
         }
@@ -2044,6 +2201,7 @@
           current.summary = result.summary;
           current.candidates = result.candidates;
           current.groundingChunks = result.groundingChunks;
+          current.webSearchQueries = result.webSearchQueries || [];
         } else {
           current.status = 'error';
           const last = current.attemptLog[current.attemptLog.length - 1];
@@ -2075,6 +2233,7 @@
           memo: '',
           candidates: [],
           groundingChunks: [],
+          webSearchQueries: [],
           attemptLog: [],
           status: 'loading',
           lastError: '',
@@ -2580,7 +2739,7 @@
             '<div class="p-6 rounded-2xl bg-indigo-50/60 border border-indigo-100 text-center space-y-2">' +
               '<div class="w-7 h-7 mx-auto border-[3px] border-indigo-600 border-t-transparent rounded-full animate-spin"></div>' +
               '<div class="text-xs font-bold text-indigo-800">最安値と商品ページを自動リサーチ中...</div>' +
-              '<div class="text-[11px] text-indigo-600/80">下のECサイト検索リンクから直接確認することもできます。</div>' +
+              '<div class="text-[11px] text-indigo-600/80">Google検索と参照URL紐づけを実行しています。</div>' +
             '</div>';
         } else if (item.status === 'error') {
           bodySectionHtml =
@@ -2690,6 +2849,17 @@
               '</div>'
             : '';
 
+          const queries = Array.isArray(item.webSearchQueries) ? item.webSearchQueries : [];
+          const diagHtml = (Array.isArray(item.attemptLog) && item.attemptLog.length > 0)
+            ? '<details class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[11px]">' +
+                '<summary class="cursor-pointer select-none font-bold text-slate-600">🔍 リサーチ診断ログ（検索クエリ ' + queries.length + '件 / 参照URL ' + refs.length + '件）</summary>' +
+                (queries.length > 0
+                  ? '<div class="mt-2 text-slate-600"><span class="font-semibold">実行された検索語:</span> ' + escapeHtml(queries.join(' / ')) + '</div>'
+                  : '') +
+                '<div id="detailSuccessLogMount" class="mt-2 rounded-lg bg-slate-900 p-2 text-slate-200"></div>' +
+              '</details>'
+            : '';
+
           bodySectionHtml =
             '<div class="space-y-3">' +
               estimateNoticeHtml +
@@ -2703,6 +2873,7 @@
                 '<div class="space-y-2">' + candidatesHtml + '</div>' +
               '</div>' +
               refsHtml +
+              diagHtml +
             '</div>';
         }
 
@@ -2756,6 +2927,10 @@
         const logMount = document.getElementById('detailAttemptLogMount');
         if (logMount) {
           renderAttemptLog(logMount, item.attemptLog || []);
+        }
+        const successLogMount = document.getElementById('detailSuccessLogMount');
+        if (successLogMount) {
+          renderAttemptLog(successLogMount, item.attemptLog || []);
         }
 
         content.querySelectorAll('[data-detail-action]').forEach(function (btn) {
@@ -3015,7 +3190,6 @@
         renderAll();
         checkVersionJustUpdated();
 
-        // 起動後に自動で公開版との更新確認を実行（HTTP/HTTPS環境のみ）
         setTimeout(function () {
           if (window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
             checkForAppUpdate(false);
